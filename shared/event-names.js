@@ -30,6 +30,10 @@ export const SOCKET_EVENTS = Object.freeze({
   POLL_VOTE: 'poll:vote',
   POLL_UPDATE: 'poll:update',
 
+  // Event reaksi penonton melayang
+  REACTION_SEND: 'reaction:send',
+  REACTION_BROADCAST: 'reaction:broadcast',
+
   // Event roda hukuman
   WHEEL_SPIN: 'wheel:spin',
   WHEEL_RESULT: 'wheel:result',
