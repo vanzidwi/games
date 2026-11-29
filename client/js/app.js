@@ -1,4 +1,4 @@
-import { ANSWERS, GAME_STATES, ROLES } from '@shared/constants.js';
+import { ANSWERS, CAMERA_PRESETS, GAME_STATES, ROLES } from '@shared/constants.js';
 import { SOCKET_EVENTS } from '@shared/event-names.js';
 import { renderCreateRoom } from './screens/create-room.js';
 import { renderGameplay } from './screens/gameplay.js';
@@ -81,9 +81,11 @@ function initApp() {
       stage.hostLookController.setTargetPlayer(null);
       stage.setCrisisMode(false);
       stage.animController.clearAll();
+      stage.setCameraPreset(CAMERA_PRESETS.MENU);
       activeScreenController = renderMainMenu(uiRoot, {
         onNavigate: navigate,
         socket,
+        stage,
         onRoomEntered: (res) => {
           currentSession = {
             roomCode: res.roomCode,
@@ -132,6 +134,7 @@ function initApp() {
     }
 
     if (screenName === 'lobby') {
+      stage.setCameraPreset(CAMERA_PRESETS.FREE);
       stage.characterManager.syncFromRoomState(extra.initialState);
       stage.speechOverlay.syncNameplates(extra.initialState, true);
       activeScreenController = renderLobby(uiRoot, {
