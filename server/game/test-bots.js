@@ -82,6 +82,16 @@ export function fillRoomWithBots(room) {
   return added;
 }
 
+export function createBotSpectatorTestRoom(roomManager, spectatorName, socketId, clientIp) {
+  const { room } = roomManager.createRoom('Bot Host', `bot-host-${Date.now()}`, clientIp);
+  room.host.isBot = true;
+  room.host.connected = true;
+
+  fillRoomWithBots(room);
+  const spectator = roomManager.addOrReuseSpectator(room, spectatorName, socketId, clientIp);
+  return { room, spectator };
+}
+
 export function createBotHostTestRoom(roomManager, playerManager, playerName, socketId, clientIp) {
   const { room } = roomManager.createRoom('Bot Host', `bot-host-${Date.now()}`, clientIp);
   room.host.isBot = true;
