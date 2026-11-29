@@ -4,7 +4,7 @@ import { socketClient } from '../socket.js';
 import { settingsManager } from '../utils/settings.js';
 import { soundFX } from '../utils/sound.js';
 
-export function renderMainMenu(container, { onNavigate, socket, onRoomEntered }) {
+export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEntered }) {
   const cfg = settingsManager.get();
 
   container.innerHTML = `
@@ -36,6 +36,18 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
       </div>
 
       <div class="menu-spacer"></div>
+
+      ${
+        ENABLE_TEST_BOTS
+          ? `
+            <div class="menu-bottom-dock">
+              <button id="btn-test-player" class="btn-dock btn-ghost" style="width:100%;padding:9px;font-size:0.82rem;" type="button">🤖 Test Jadi Player (Lawan Bot Host)</button>
+              <button id="btn-test-spectator" class="btn-dock btn-ghost" style="width:100%;margin-top:6px;padding:9px;font-size:0.82rem;" type="button">👁️ Test Jadi Penonton (Tonton Bot Main)</button>
+            </div>
+          `
+          : ''
+      }
+
       <a
         href="https://saweria.co/vanzidwi"
         target="_blank"
@@ -46,26 +58,6 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
         <span>Bisa kali sawer developer <strong>via saweria</strong></span>
       </a>
 
-      <div class="menu-bottom-dock">
-        <div class="dock-meta">6 Pemain &bull; 10 Pertanyaan &bull; Maks 2&times; Lewati</div>
-        <div class="dock-buttons">
-          <button id="btn-create-room" class="btn-dock btn-dock-gold" type="button">
-            <span>👑</span>
-            <span>BUAT ROOM</span>
-          </button>
-          <button id="btn-join-room" class="btn-dock btn-dock-dark" type="button">
-            <span>🎮</span>
-            <span>JOIN ROOM</span>
-          </button>
-        </div>
-        ${
-          ENABLE_TEST_BOTS
-            ? `<button id="btn-test-player" class="btn-dock btn-ghost" style="width:100%;margin-top:8px;padding:8px;font-size:0.82rem;" type="button">🤖 Test Jadi Player (Lawan Bot Host)</button>
-               <button id="btn-test-spectator" class="btn-dock btn-ghost" style="width:100%;margin-top:6px;padding:8px;font-size:0.82rem;" type="button">👁️ Test Jadi Penonton (Tonton Bot Main)</button>`
-            : ''
-        }
-      </div>
-
       <!-- Modal Cara Main -->
       <div id="howto-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
         <div class="modal-card modal-rich">
@@ -73,14 +65,13 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
             <h2>Cara Bermain</h2>
             <button id="btn-close-howto" class="btn-icon" type="button" aria-label="Tutup">✕</button>
           </div>
-            <ul class="howto-list">
+          <ul class="howto-list">
             <li><strong>1 Host, 5 Player &amp; Penonton:</strong> Host di singgasana tengah, 5 Player di sekeliling arena, plus Penonton untuk polling.</li>
             <li><strong>2 Ronde (10 Giliran):</strong> Tiap Player punya 2 kesempatan bertanya (maks. 60 detik) dengan pertanyaan YA/TIDAK.</li>
             <li><strong>3 Pilihan Host:</strong> Host menjawab <strong>YA</strong>, <strong>TIDAK</strong>, atau <strong>GAK BISA JAWAB</strong>.</li>
             <li><strong>Polling Penonton (5 Detik):</strong> Setelah Host menjawab YA/TIDAK, Penonton menilai apakah Host <strong>Jujur</strong> atau <strong>Bohong</strong>.</li>
             <li><strong>Menang &amp; Kalah:</strong> Pakai <strong>GAK BISA JAWAB 2×</strong> = langsung kalah. Selesai 10 giliran: <strong>Jujur ≥ Bohong</strong> Host menang, <strong>Bohong &gt; Jujur</strong> Host kalah &amp; memutar <strong>Roda Hukuman</strong> (tanpa polling, cukup GAK BISA JAWAB &lt; 2×).</li>
           </ul>
-
           <button id="btn-ok-howto" class="btn-menu btn-gold" type="button">Siap Main!</button>
         </div>
       </div>
@@ -125,6 +116,21 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
     </div>
   `;
 
+  stage?.speechOverlay?.showMenuRoleLabels({
+    onSelectHost: () => {
+      soundFX.click();
+      onNavigate('create-room');
+    },
+    onSelectPlayer: () => {
+      soundFX.click();
+      onNavigate('join-room');
+    },
+    onSelectSpectator: () => {
+      soundFX.click();
+      onNavigate('join-room');
+    }
+  });
+
   const statusEl = container.querySelector('#menu-conn-status');
   const statusTextEl = statusEl?.querySelector('.conn-text');
 
@@ -147,8 +153,6 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
     btn.addEventListener('click', () => soundFX.click());
   };
 
-  const createBtn = container.querySelector('#btn-create-room');
-  const joinBtn = container.querySelector('#btn-join-room');
   const settingsBtn = container.querySelector('#btn-settings');
   const howToBtn = container.querySelector('#btn-how-to-play');
   const quickMuteBtn = container.querySelector('#btn-quick-mute');
@@ -162,8 +166,6 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
   const okHowtoBtn = container.querySelector('#btn-ok-howto');
 
   [
-    createBtn,
-    joinBtn,
     settingsBtn,
     howToBtn,
     quickMuteBtn,
@@ -172,9 +174,6 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
     closeHowtoBtn,
     okHowtoBtn
   ].forEach(bindBtnSound);
-
-  createBtn.addEventListener('click', () => onNavigate('create-room'));
-  joinBtn.addEventListener('click', () => onNavigate('join-room'));
 
   const testSpectatorBtn = container.querySelector('#btn-test-spectator');
   if (testSpectatorBtn) {
@@ -223,6 +222,7 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
       }
     });
   }
+
   settingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   saveSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
@@ -272,6 +272,7 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
 
   return {
     dispose: () => {
+      stage?.speechOverlay?.hideMenuRoleLabels();
       socket?.off('connect', onConnect);
       socket?.off('disconnect', onDisconnect);
       socket?.off('connect_error', onConnectError);
