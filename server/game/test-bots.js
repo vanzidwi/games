@@ -10,6 +10,7 @@ import {
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
 import { transitionGameState } from './game-state.js';
 import { generateSessionToken } from './game-rules.js';
+import { punishmentManager } from '../managers/punishment-manager.js';
 import { timerManager } from '../managers/timer-manager.js';
 
 const BOT_NAMES = ['Bot Andi', 'Bot Budi', 'Bot Citra', 'Bot Doni', 'Bot Eka'];
