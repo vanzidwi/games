@@ -140,10 +140,10 @@ export function renderGameplay(container, { session, initialState, stage }) {
             <span class="ans-icon">✕</span>
             <span>TIDAK</span>
           </button>
-          <button id="btn-ans-skip" class="btn-answer btn-skip" type="button" ${canAnswer ? '' : 'disabled'}>
-            <span class="ans-icon">⏭</span>
-            <span>LEWATI</span>
+                    <button id="btn-ans-skip" class="btn-answer btn-skip" type="button" ${canAnswer ? '' : 'disabled'}>
+            <span>GAK BISA JAWAB</span>
           </button>
+
         </div>
       </div>
     `;
