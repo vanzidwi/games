@@ -29,13 +29,6 @@ export function registerRoomEvents(io, socket) {
       return reply({ ok: false, error: 'Server sedang penuh. Coba lagi beberapa saat.' });
     }
 
-    if (roomManager.countRoomsByIp(clientIp) >= ROOM_LIMITS.MAX_ROOMS_PER_IP) {
-      return reply({
-        ok: false,
-        error: `Maksimal ${ROOM_LIMITS.MAX_ROOMS_PER_IP} room aktif per jaringan.`
-      });
-    }
-
     const nameCheck = validateDisplayName(payload.hostName);
     if (!nameCheck.valid) {
       return reply({ ok: false, error: nameCheck.error });
@@ -319,6 +312,7 @@ export function registerRoomEvents(io, socket) {
     return reply({ ok: true, punishments: res.punishments });
   });
 
+  
   // Mode Test: buat room dengan Bot Host lalu user langsung masuk sebagai Player 1
   socket.on(SOCKET_EVENTS.TEST_JOIN_AS_PLAYER, (payload = {}, callback) => {
     const reply = typeof callback === 'function' ? callback : () => {};
@@ -370,6 +364,7 @@ export function registerRoomEvents(io, socket) {
     io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
     return reply({ ok: true });
   });
+
 
   // Host memulai pertandingan
   socket.on(SOCKET_EVENTS.GAME_START, (_payload = {}, callback) => {
