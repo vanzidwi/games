@@ -1,7 +1,7 @@
 import { ANSWERS, ENABLE_TEST_BOTS, GAME_CONFIG, GAME_STATES, POLL_OPTIONS, ROLES } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
 import { transitionGameState } from '../game/game-state.js';
-import { scheduleBotQuestion, scheduleBotSpectatorVotes } from '../game/test-bots.js';
+import { scheduleBotHostAnswer, scheduleBotQuestion, scheduleBotSpectatorVotes } from '../game/test-bots.js';
 import { getClientIp, RateLimiter, validateQuestion } from '../game/validators.js';
 import { punishmentManager } from '../managers/punishment-manager.js';
 import { roomManager } from '../managers/room-manager.js';
@@ -101,7 +101,7 @@ export function startNextTurn(io, room) {
 
   const activePlayer = room.players[meta.slotIndex - 1];
   if (ENABLE_TEST_BOTS && activePlayer?.isBot) {
-    scheduleBotQuestion(io, room, meta.turnIndex, roomManager);
+    scheduleBotQuestion(io, room, meta.turnIndex, roomManager, startNextTurn, punishmentManager);
   }
 }
 
@@ -163,6 +163,16 @@ export function registerGameEvents(io, socket) {
     });
 
     io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
+    if (ENABLE_TEST_BOTS && room.host.isBot) {
+      scheduleBotHostAnswer(
+        io,
+        room,
+        room.gameProgress.currentTurnIndex,
+        roomManager,
+        startNextTurn,
+        punishmentManager
+      );
+    }
     return reply({ ok: true });
   });
 
