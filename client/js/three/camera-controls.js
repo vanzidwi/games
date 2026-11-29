@@ -21,7 +21,7 @@ export class CameraController {
 
     // Batasi jarak zoom
     this.controls.minDistance = 4.0;
-    this.controls.maxDistance = 16.5;
+    this.controls.maxDistance = 22;
 
     // Dukungan sentuh mobile: 1 jari orbit, 2 jari zoom/pan
     this.controls.touches = {
