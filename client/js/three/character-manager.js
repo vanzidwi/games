@@ -15,60 +15,216 @@ function createStylizedFallback({ isHost = false, palette }) {
   const modelGroup = new THREE.Group();
 
   const torso = new THREE.Group();
-  torso.position.y = 0.05;
+  torso.position.y = 0.06;
   modelGroup.add(torso);
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: isHost ? '#dc2626' : palette.suit,
-    roughness: 0.45
+    roughness: 0.42
   });
+  const shirtMat = new THREE.MeshStandardMaterial({
+    color: '#f8fafc',
+    roughness: 0.55
+  });
+  const pantsMat = new THREE.MeshStandardMaterial({
+    color: '#1e293b',
+    roughness: 0.65
+  });
+  const skinMat = new THREE.MeshStandardMaterial({
+    color: isHost ? '#fde68a' : palette.skin,
+    roughness: 0.48
+  });
+  const hairMat = new THREE.MeshStandardMaterial({
+    color: isHost ? '#1e1b4b' : '#334155',
+    roughness: 0.6
+  });
+
+  // Pinggul & kaki duduk rapi
+  const hipMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(isHost ? 0.27 : 0.23, isHost ? 0.29 : 0.25, 0.14, 16),
+    pantsMat
+  );
+  hipMesh.position.y = 0.07;
+  hipMesh.castShadow = true;
+  torso.add(hipMesh);
+
+  const legGeo = new THREE.CapsuleGeometry(isHost ? 0.095 : 0.08, 0.2, 6, 10);
+  [-1, 1].forEach((side) => {
+    const leg = new THREE.Mesh(legGeo, pantsMat);
+    leg.position.set(side * (isHost ? 0.13 : 0.11), 0.02, 0.16);
+    leg.rotation.x = Math.PI / 2.2;
+    leg.castShadow = true;
+    torso.add(leg);
+  });
+
+  // Jaket / Baju utama
   const bodyMesh = new THREE.Mesh(
-    new THREE.CapsuleGeometry(isHost ? 0.34 : 0.28, isHost ? 0.48 : 0.4, 8, 16),
+    new THREE.CapsuleGeometry(isHost ? 0.31 : 0.26, isHost ? 0.38 : 0.32, 10, 18),
     bodyMat
   );
-  bodyMesh.position.y = 0.35;
+  bodyMesh.position.y = 0.37;
   bodyMesh.castShadow = true;
   torso.add(bodyMesh);
 
-  const armGeo = new THREE.CapsuleGeometry(0.08, 0.32, 6, 10);
+  // Kemeja dalam + dasi / kerah
+  const shirtMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(isHost ? 0.22 : 0.18, isHost ? 0.34 : 0.28, 0.08),
+    shirtMat
+  );
+  shirtMesh.position.set(0, 0.4, isHost ? 0.27 : 0.22);
+  torso.add(shirtMesh);
+
+  if (isHost) {
+    const tieMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.3, metalness: 0.25 });
+    const tie = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.24, 4), tieMat);
+    tie.rotation.z = Math.PI;
+    tie.position.set(0, 0.38, 0.32);
+    torso.add(tie);
+  } else {
+    const collarMat = new THREE.MeshStandardMaterial({ color: palette.accent || '#e2e8f0', roughness: 0.4 });
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 8, 16), collarMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 0.56, 0.02);
+    torso.add(collar);
+  }
+
+  // Sabuk tipis
+  const belt = new THREE.Mesh(
+    new THREE.CylinderGeometry(isHost ? 0.315 : 0.265, isHost ? 0.315 : 0.265, 0.045, 18),
+    pantsMat
+  );
+  belt.position.y = 0.17;
+  torso.add(belt);
+
+  // Lengan + bahu + tangan warna kulit
+  const armGeo = new THREE.CapsuleGeometry(isHost ? 0.08 : 0.07, 0.26, 8, 12);
+  const handGeo = new THREE.SphereGeometry(isHost ? 0.075 : 0.065, 12, 12);
+  const shoulderGeo = new THREE.SphereGeometry(isHost ? 0.095 : 0.082, 12, 12);
+
   const leftArm = new THREE.Group();
-  leftArm.position.set(isHost ? -0.42 : -0.35, 0.56, 0);
+  leftArm.position.set(isHost ? -0.39 : -0.33, 0.54, 0);
+  const leftShoulder = new THREE.Mesh(shoulderGeo, bodyMat);
   const leftArmMesh = new THREE.Mesh(armGeo, bodyMat);
-  leftArmMesh.position.y = -0.18;
-  leftArm.add(leftArmMesh);
+  leftArmMesh.position.y = -0.15;
+  leftArmMesh.castShadow = true;
+  const leftHand = new THREE.Mesh(handGeo, skinMat);
+  leftHand.position.y = -0.31;
+  leftArm.add(leftShoulder, leftArmMesh, leftHand);
   torso.add(leftArm);
 
   const rightArm = new THREE.Group();
-  rightArm.position.set(isHost ? 0.42 : 0.35, 0.56, 0);
+  rightArm.position.set(isHost ? 0.39 : 0.33, 0.54, 0);
+  const rightShoulder = new THREE.Mesh(shoulderGeo, bodyMat);
   const rightArmMesh = new THREE.Mesh(armGeo, bodyMat);
-  rightArmMesh.position.y = -0.18;
-  rightArm.add(rightArmMesh);
+  rightArmMesh.position.y = -0.15;
+  rightArmMesh.castShadow = true;
+  const rightHand = new THREE.Mesh(handGeo, skinMat);
+  rightHand.position.y = -0.31;
+  rightArm.add(rightShoulder, rightArmMesh, rightHand);
   torso.add(rightArm);
 
+  // Leher & Kepala
   const neck = new THREE.Group();
-  neck.position.set(0, isHost ? 0.72 : 0.62, 0);
+  neck.position.set(0, isHost ? 0.68 : 0.58, 0);
   torso.add(neck);
 
+  const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.12, 12), skinMat);
+  neckMesh.position.y = 0.05;
+  neck.add(neckMesh);
+
   const head = new THREE.Group();
-  head.position.set(0, 0.16, 0);
+  head.position.set(0, 0.14, 0);
   neck.add(head);
 
-  const skinMat = new THREE.MeshStandardMaterial({
-    color: isHost ? '#fde68a' : palette.skin,
-    roughness: 0.5
-  });
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(isHost ? 0.28 : 0.24, 20, 20), skinMat);
+  const headRadius = isHost ? 0.27 : 0.24;
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(headRadius, 24, 24), skinMat);
   headMesh.position.y = 0.14;
   headMesh.castShadow = true;
   head.add(headMesh);
 
-  const eyeGeo = new THREE.SphereGeometry(0.036, 10, 10);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
-  const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-  leftEye.position.set(-0.09, 0.17, isHost ? 0.24 : 0.21);
-  const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-  rightEye.position.set(0.09, 0.17, isHost ? 0.24 : 0.21);
+  // Telinga kiri & kanan
+  const earGeo = new THREE.SphereGeometry(headRadius * 0.22, 10, 10);
+  const leftEar = new THREE.Mesh(earGeo, skinMat);
+  leftEar.position.set(-headRadius * 0.96, 0.14, 0);
+  const rightEar = new THREE.Mesh(earGeo, skinMat);
+  rightEar.position.set(headRadius * 0.96, 0.14, 0);
+  head.add(leftEar, rightEar);
+
+  // Rambut bergaya
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(headRadius * 1.04, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.54),
+    hairMat
+  );
+  hairCap.position.set(0, 0.16, -0.02);
+  hairCap.rotation.x = -0.22;
+  head.add(hairCap);
+
+  const bangMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(headRadius * 1.15, headRadius * 0.24, headRadius * 0.35),
+    hairMat
+  );
+  bangMesh.position.set(0, 0.14 + headRadius * 0.65, headRadius * 0.68);
+  bangMesh.rotation.x = 0.28;
+  head.add(bangMesh);
+
+  // Mata ekspresif (sklera putih + pupil + kilau)
+  const scleraMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
+  const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const browMat = new THREE.MeshBasicMaterial({ color: '#1e293b' });
+  const blushMat = new THREE.MeshBasicMaterial({ color: '#fda4af', transparent: true, opacity: 0.6 });
+
+  const eyeZ = headRadius * 0.88;
+  const eyeX = headRadius * 0.36;
+
+  const createEye = (xPos) => {
+    const eyeGroup = new THREE.Group();
+    eyeGroup.position.set(xPos, 0.16, eyeZ);
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), scleraMat);
+    sclera.scale.set(1, 1.15, 0.6);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), pupilMat);
+    pupil.position.z = 0.02;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), glintMat);
+    glint.position.set(0.012, 0.014, 0.044);
+    eyeGroup.add(sclera, pupil, glint);
+    return eyeGroup;
+  };
+
+  const leftEye = createEye(-eyeX);
+  const rightEye = createEye(eyeX);
   head.add(leftEye, rightEye);
+
+  // Alis
+  const browGeo = new THREE.BoxGeometry(0.075, 0.018, 0.02);
+  const leftBrow = new THREE.Mesh(browGeo, browMat);
+  leftBrow.position.set(-eyeX, 0.23, eyeZ);
+  leftBrow.rotation.z = isHost ? -0.1 : 0.08;
+  const rightBrow = new THREE.Mesh(browGeo, browMat);
+  rightBrow.position.set(eyeX, 0.23, eyeZ);
+  rightBrow.rotation.z = isHost ? 0.1 : -0.08;
+  head.add(leftBrow, rightBrow);
+
+  // Pipi merona + hidung + senyum kecil
+  const blushGeo = new THREE.CircleGeometry(0.036, 12);
+  const leftBlush = new THREE.Mesh(blushGeo, blushMat);
+  leftBlush.position.set(-eyeX * 1.45, 0.095, eyeZ * 0.94);
+  leftBlush.rotation.y = -0.35;
+  const rightBlush = new THREE.Mesh(blushGeo, blushMat);
+  rightBlush.position.set(eyeX * 1.45, 0.095, eyeZ * 0.94);
+  rightBlush.rotation.y = 0.35;
+  head.add(leftBlush, rightBlush);
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), skinMat);
+  nose.position.set(0, 0.125, headRadius * 0.98);
+  head.add(nose);
+
+  const smile = new THREE.Mesh(
+    new THREE.TorusGeometry(0.042, 0.01, 8, 14, Math.PI * 0.8),
+    pupilMat
+  );
+  smile.position.set(0, 0.085, headRadius * 0.92);
+  smile.rotation.z = Math.PI * 1.1;
+  head.add(smile);
 
   const accessoryGroup = new THREE.Group();
   head.add(accessoryGroup);
