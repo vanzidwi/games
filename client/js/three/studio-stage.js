@@ -74,6 +74,22 @@ export class StudioStage {
     tick();
   }
 
+  setCrisisMode(isCrisis) {
+    const mats = this.scene.userData.stageAccentMats;
+    if (!mats) return;
+    mats.forEach((mat) => {
+      if (isCrisis) {
+        mat.color.set('#ef4444');
+        mat.emissive.set('#dc2626');
+        mat.emissiveIntensity = 1.1;
+      } else {
+        mat.color.set('#38bdf8');
+        mat.emissive.set('#0284c7');
+        mat.emissiveIntensity = 0.75;
+      }
+    });
+  }
+
   setCameraPreset(preset) {
     if (this.cameraControls) {
       this.cameraControls.setPreset(preset);
