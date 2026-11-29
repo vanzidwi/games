@@ -140,10 +140,9 @@ export function renderGameplay(container, { session, initialState, stage }) {
             <span class="ans-icon">✕</span>
             <span>TIDAK</span>
           </button>
-                    <button id="btn-ans-skip" class="btn-answer btn-skip" type="button" ${canAnswer ? '' : 'disabled'}>
+          <button id="btn-ans-skip" class="btn-answer btn-skip" type="button" ${canAnswer ? '' : 'disabled'}>
             <span>GAK BISA JAWAB</span>
           </button>
-
         </div>
       </div>
     `;
@@ -232,13 +231,14 @@ export function renderGameplay(container, { session, initialState, stage }) {
                 id="question-input"
                 maxlength="${GAME_CONFIG.MAX_QUESTION_LENGTH}"
                 rows="1"
-                placeholder="Ketik pertanyaan untuk Host..."
+                placeholder="Pertanyaan Ya/Tidak (cth: Apakah kamu pernah...?)"
                 required
               ></textarea>
               <button id="btn-send-question" class="btn-send-pill" type="submit">
                 KIRIM →
               </button>
             </div>
+            <p id="pq-warn" class="pq-warn hidden"></p>
             <p id="pq-error" class="error-text hidden" style="margin-top:6px;margin-bottom:0;"></p>
           </form>
         `;
@@ -247,12 +247,23 @@ export function renderGameplay(container, { session, initialState, stage }) {
         const textarea = bottomArea.querySelector('#question-input');
         const charCount = bottomArea.querySelector('#pq-char-count');
         const sendBtn = bottomArea.querySelector('#btn-send-question');
+        const warnEl = bottomArea.querySelector('#pq-warn');
         const errEl = bottomArea.querySelector('#pq-error');
+        const openQuestionPattern =
+          /^(siapa|kapan|dimana|di mana|kemana|ke mana|dari mana|kenapa|mengapa|bagaimana|gimana|berapa|apa saja|apa sih|apa yang|sebutkan|jelaskan|ceritakan)\b/i;
 
         textarea.addEventListener('input', () => {
           charCount.textContent = `${textarea.value.length}/${GAME_CONFIG.MAX_QUESTION_LENGTH}`;
           textarea.style.height = 'auto';
           textarea.style.height = `${Math.min(88, textarea.scrollHeight)}px`;
+
+          const trimmed = textarea.value.trim();
+          if (openQuestionPattern.test(trimmed)) {
+            warnEl.textContent = '⚠️ Pertanyaan terlihat terbuka — gunakan format yang bisa dijawab YA atau TIDAK.';
+            warnEl.classList.remove('hidden');
+          } else {
+            warnEl.classList.add('hidden');
+          }
         });
 
         textarea.addEventListener('keydown', (e) => {
