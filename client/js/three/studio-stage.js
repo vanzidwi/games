@@ -93,7 +93,6 @@ export class StudioStage {
 
   setMenuMode(enabled) {
     this.animController.setMainMenuMode(enabled);
-    this.cameraControls?.setMenuOrbit(enabled);
   }
 
   setCameraPreset(preset) {
