@@ -60,7 +60,8 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
         </div>
         ${
           ENABLE_TEST_BOTS
-            ? `<button id="btn-test-player" class="btn-dock btn-ghost" style="width:100%;margin-top:8px;padding:8px;font-size:0.82rem;" type="button">🤖 Test Jadi Player (Lawan Bot Host)</button>`
+            ? `<button id="btn-test-player" class="btn-dock btn-ghost" style="width:100%;margin-top:8px;padding:8px;font-size:0.82rem;" type="button">🤖 Test Jadi Player (Lawan Bot Host)</button>
+               <button id="btn-test-spectator" class="btn-dock btn-ghost" style="width:100%;margin-top:6px;padding:8px;font-size:0.82rem;" type="button">👁️ Test Jadi Penonton (Tonton Bot Main)</button>`
             : ''
         }
       </div>
@@ -174,6 +175,31 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
 
   createBtn.addEventListener('click', () => onNavigate('create-room'));
   joinBtn.addEventListener('click', () => onNavigate('join-room'));
+
+  const testSpectatorBtn = container.querySelector('#btn-test-spectator');
+  if (testSpectatorBtn) {
+    testSpectatorBtn.addEventListener('click', async () => {
+      soundFX.click();
+      testSpectatorBtn.disabled = true;
+      testSpectatorBtn.textContent = 'Menyiapkan arena bot...';
+      const res = await socketClient.emitAsync(SOCKET_EVENTS.TEST_JOIN_AS_SPECTATOR, {
+        playerName: 'Penonton Test'
+      });
+      if (!res.ok) {
+        testSpectatorBtn.disabled = false;
+        testSpectatorBtn.textContent = '👁️ Test Jadi Penonton (Tonton Bot Main)';
+        window.alert(res.error || 'Gagal memulai mode test penonton.');
+        return;
+      }
+      socketClient.saveSession({
+        roomCode: res.roomCode,
+        role: res.role,
+        slotIndex: res.slotIndex,
+        sessionToken: res.sessionToken
+      });
+      onRoomEntered?.(res);
+    });
+  }
 
   const testPlayerBtn = container.querySelector('#btn-test-player');
   if (testPlayerBtn) {
