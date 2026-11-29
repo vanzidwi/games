@@ -103,6 +103,13 @@ export class StudioStage {
     }
   }
 
+  focusBehindPlayer(playerId) {
+    const char = this.characterManager.getCharacter(playerId);
+    if (char && this.cameraControls) {
+      this.cameraControls.focusBehindCharacter(char);
+    }
+  }
+
   resetCamera() {
     if (this.cameraControls) {
       this.cameraControls.reset();
