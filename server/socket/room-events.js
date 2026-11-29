@@ -1,7 +1,7 @@
 import { AVATAR_ACCESSORIES, AVATAR_COLORS, ENABLE_TEST_BOTS, GAME_STATES, ROLES } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
 import { canStartGame } from '../game/game-rules.js';
-import { createBotHostTestRoom, fillRoomWithBots } from '../game/test-bots.js';
+import { createBotHostTestRoom, createBotSpectatorTestRoom, fillRoomWithBots } from '../game/test-bots.js';
 import {
   getClientIp,
   RateLimiter,
@@ -313,6 +313,42 @@ export function registerRoomEvents(io, socket) {
   });
 
   
+  // Mode Test: buat room penuh Bot (Host + 5 Player) lalu user masuk sebagai Penonton
+  socket.on(SOCKET_EVENTS.TEST_JOIN_AS_SPECTATOR, (payload = {}, callback) => {
+    const reply = typeof callback === 'function' ? callback : () => {};
+    if (!ENABLE_TEST_BOTS) {
+      return reply({ ok: false, error: 'Mode test bot dinonaktifkan.' });
+    }
+    const nameCheck = validateDisplayName(payload.playerName || 'Penonton Test');
+    const spectatorName = nameCheck.valid ? nameCheck.value : 'Penonton Test';
+    const { room, spectator } = createBotSpectatorTestRoom(
+      roomManager,
+      spectatorName,
+      socket.id,
+      clientIp
+    );
+    socket.join(room.roomCode);
+    roomManager.syncLobbyReadyState(room);
+    const state = roomManager.serializeRoomState(room);
+    io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, state);
+
+    setTimeout(() => {
+      const latestRoom = roomManager.getRoom(room.roomCode);
+      if (latestRoom && latestRoom.state === GAME_STATES.LOBBY_READY && canStartGame(latestRoom).ok) {
+        startNextTurn(io, latestRoom);
+      }
+    }, 900);
+
+    return reply({
+      ok: true,
+      roomCode: room.roomCode,
+      role: ROLES.SPECTATOR,
+      slotIndex: -1,
+      sessionToken: spectator.sessionToken,
+      state
+    });
+  });
+
   // Mode Test: buat room dengan Bot Host lalu user langsung masuk sebagai Player 1
   socket.on(SOCKET_EVENTS.TEST_JOIN_AS_PLAYER, (payload = {}, callback) => {
     const reply = typeof callback === 'function' ? callback : () => {};
