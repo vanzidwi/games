@@ -81,7 +81,17 @@ function initApp() {
       stage.setCrisisMode(false);
       activeScreenController = renderMainMenu(uiRoot, {
         onNavigate: navigate,
-        socket
+        socket,
+        onRoomEntered: (res) => {
+          currentSession = {
+            roomCode: res.roomCode,
+            role: res.role,
+            slotIndex: res.slotIndex,
+            sessionToken: res.sessionToken,
+            overlayToken: res.overlayToken
+          };
+          navigate('lobby', { initialState: res.state });
+        }
       });
       return;
     }
