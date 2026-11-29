@@ -45,6 +45,115 @@ function normalizeModel(root, targetSize, targetAxis = 'maxXZ') {
   return new THREE.Box3().setFromObject(root);
 }
 
+function createStudioDecor(scene) {
+  const decor = new THREE.Group();
+
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: '#38bdf8',
+    emissive: '#0284c7',
+    emissiveIntensity: 0.75,
+    roughness: 0.25
+  });
+  scene.userData.stageAccentMats = [accentMat];
+
+  // 1. Karpet panggung bundar di tengah + ring cahaya
+  const carpetMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.9 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.3, metalness: 0.6 });
+
+  const centerCarpet = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 0.015, 48), carpetMat);
+  centerCarpet.position.y = 0.008;
+  centerCarpet.receiveShadow = true;
+  decor.add(centerCarpet);
+
+  const carpetGlowRing = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.03, 8, 48), accentMat);
+  carpetGlowRing.rotation.x = Math.PI / 2;
+  carpetGlowRing.position.y = 0.018;
+  decor.add(carpetGlowRing);
+
+  // Jalur karpet + alas kursi + stand mikrofon untuk 5 Player
+  const metalMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.35, metalness: 0.7 });
+  const micHeadMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.5 });
+
+  for (let slot = 1; slot <= 5; slot += 1) {
+    const { x, z, rotY, angle } = getPlayerSlotTransform(slot);
+
+    // Jalur dari karpet tengah ke kursi player
+    const runner = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.01, 1.35), carpetMat);
+    runner.position.set(Math.cos(angle) * 2.85, 0.005, Math.sin(angle) * 2.85);
+    runner.rotation.y = rotY;
+    runner.receiveShadow = true;
+    decor.add(runner);
+
+    // Alas bundar di bawah tiap kursi
+    const seatMat = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.014, 28), carpetMat);
+    seatMat.position.set(x, 0.007, z);
+    seatMat.receiveShadow = true;
+    decor.add(seatMat);
+
+    const seatRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.02, 8, 28), goldMat);
+    seatRing.rotation.x = Math.PI / 2;
+    seatRing.position.set(x, 0.015, z);
+    decor.add(seatRing);
+
+    // Stand mikrofon tipis di depan tiap Player (radius 2.68)
+    const micDist = 2.68;
+    const mx = Math.cos(angle) * micDist;
+    const mz = Math.sin(angle) * micDist;
+    const micGroup = new THREE.Group();
+    micGroup.position.set(mx, 0, mz);
+    micGroup.rotation.y = rotY;
+
+    const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.03, 14), metalMat);
+    micBase.position.y = 0.015;
+    const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.88, 10), metalMat);
+    micPole.position.y = 0.45;
+    micPole.castShadow = true;
+    const micBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.24, 8), metalMat);
+    micBoom.position.set(0, 0.92, -0.08);
+    micBoom.rotation.x = 0.9;
+    const micCapsule = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), micHeadMat);
+    micCapsule.position.set(0, 0.99, -0.17);
+    micGroup.add(micBase, micPole, micBoom, micCapsule);
+    decor.add(micGroup);
+  }
+
+  // 2. Dinding rendah melingkar 360° dengan strip cahaya (tidak menghalangi kamera)
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: '#0f172a',
+    roughness: 0.7,
+    side: THREE.DoubleSide
+  });
+  const studioWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(9.6, 9.6, 1.35, 48, 1, true),
+    wallMat
+  );
+  studioWall.position.y = 0.675;
+  decor.add(studioWall);
+
+  const wallNeon = new THREE.Mesh(new THREE.TorusGeometry(9.55, 0.045, 8, 64), accentMat);
+  wallNeon.rotation.x = Math.PI / 2;
+  wallNeon.position.y = 1.32;
+  decor.add(wallNeon);
+
+  // 3. Rangka lampu sorot panggung di atas
+  const trussMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.6, roughness: 0.4 });
+  const overheadTruss = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.045, 8, 48), trussMat);
+  overheadTruss.rotation.x = Math.PI / 2;
+  overheadTruss.position.y = 5.4;
+  decor.add(overheadTruss);
+
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2;
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.24, 12), micHeadMat);
+    lamp.position.set(Math.cos(a) * 4.6, 5.28, Math.sin(a) * 4.6);
+    lamp.lookAt(0, 1.2, 0);
+    lamp.rotateX(Math.PI / 2);
+    decor.add(lamp);
+  }
+
+  return decor;
+}
+
 function createKingThrone() {
   const baseGroup = new THREE.Group();
 
@@ -146,6 +255,8 @@ export function buildStudioEnvironment(scene, { onTableHeight, onChairHeight } =
   floor.position.y = -0.15;
   floor.receiveShadow = true;
   group.add(floor);
+
+  group.add(createStudioDecor(scene));
 
   // Singgasana Raja untuk Host di tengah (menggantikan meja)
   const { baseGroup, thronePivot, seatTopY } = createKingThrone();
