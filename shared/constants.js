@@ -58,6 +58,7 @@ export const GRAPHICS_QUALITY = Object.freeze({
 });
 
 export const CAMERA_PRESETS = Object.freeze({
+  MENU: 'MENU',
   FREE: 'FREE',
   OVERVIEW: 'OVERVIEW',
   HOST_VIEW: 'HOST_VIEW',
