@@ -1,7 +1,7 @@
 import { AVATAR_ACCESSORIES, AVATAR_COLORS, ENABLE_TEST_BOTS, GAME_STATES, ROLES } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
 import { canStartGame } from '../game/game-rules.js';
-import { fillRoomWithBots } from '../game/test-bots.js';
+import { createBotHostTestRoom, fillRoomWithBots } from '../game/test-bots.js';
 import {
   getClientIp,
   RateLimiter,
@@ -250,6 +250,16 @@ export function registerRoomEvents(io, socket) {
     roomManager.syncLobbyReadyState(room);
 
     io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
+
+    if (ENABLE_TEST_BOTS && room.host.isBot && canStartGame(room).ok) {
+      setTimeout(() => {
+        const latestRoom = roomManager.getRoom(room.roomCode);
+        if (latestRoom && latestRoom.state === GAME_STATES.LOBBY_READY && canStartGame(latestRoom).ok) {
+          startNextTurn(io, latestRoom);
+        }
+      }, 800);
+    }
+
     return reply({ ok: true });
   });
 
@@ -309,7 +319,36 @@ export function registerRoomEvents(io, socket) {
     return reply({ ok: true, punishments: res.punishments });
   });
 
-    // Mode Test: isi slot kosong dengan Bot agar Host bisa tes gameplay sendirian
+  // Mode Test: buat room dengan Bot Host lalu user langsung masuk sebagai Player 1
+  socket.on(SOCKET_EVENTS.TEST_JOIN_AS_PLAYER, (payload = {}, callback) => {
+    const reply = typeof callback === 'function' ? callback : () => {};
+    if (!ENABLE_TEST_BOTS) {
+      return reply({ ok: false, error: 'Mode test bot dinonaktifkan.' });
+    }
+    const nameCheck = validateDisplayName(payload.playerName || 'Tester');
+    const playerName = nameCheck.valid ? nameCheck.value : 'Tester';
+    const { room, player } = createBotHostTestRoom(
+      roomManager,
+      playerManager,
+      playerName,
+      socket.id,
+      clientIp
+    );
+    socket.join(room.roomCode);
+    roomManager.syncLobbyReadyState(room);
+    const state = roomManager.serializeRoomState(room);
+    io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, state);
+    return reply({
+      ok: true,
+      roomCode: room.roomCode,
+      role: ROLES.PLAYER,
+      slotIndex: player.slotIndex,
+      sessionToken: player.sessionToken,
+      state
+    });
+  });
+
+  // Mode Test: isi slot kosong dengan Bot agar Host bisa tes gameplay sendirian
   socket.on(SOCKET_EVENTS.TEST_FILL_BOTS, (_payload = {}, callback) => {
     const reply = typeof callback === 'function' ? callback : () => {};
     if (!ENABLE_TEST_BOTS) {
@@ -331,7 +370,6 @@ export function registerRoomEvents(io, socket) {
     io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
     return reply({ ok: true });
   });
-
 
   // Host memulai pertandingan
   socket.on(SOCKET_EVENTS.GAME_START, (_payload = {}, callback) => {
