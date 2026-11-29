@@ -1,8 +1,10 @@
-import { GRAPHICS_QUALITY } from '@shared/constants.js';
+import { ENABLE_TEST_BOTS, GRAPHICS_QUALITY } from '@shared/constants.js';
+import { SOCKET_EVENTS } from '@shared/event-names.js';
+import { socketClient } from '../socket.js';
 import { settingsManager } from '../utils/settings.js';
 import { soundFX } from '../utils/sound.js';
 
-export function renderMainMenu(container, { onNavigate, socket }) {
+export function renderMainMenu(container, { onNavigate, socket, onRoomEntered }) {
   const cfg = settingsManager.get();
 
   container.innerHTML = `
@@ -56,6 +58,11 @@ export function renderMainMenu(container, { onNavigate, socket }) {
             <span>JOIN ROOM</span>
           </button>
         </div>
+        ${
+          ENABLE_TEST_BOTS
+            ? `<button id="btn-test-player" class="btn-dock btn-ghost" style="width:100%;margin-top:8px;padding:8px;font-size:0.82rem;" type="button">🤖 Test Jadi Player (Lawan Bot Host)</button>`
+            : ''
+        }
       </div>
 
       <!-- Modal Cara Main -->
@@ -165,6 +172,29 @@ export function renderMainMenu(container, { onNavigate, socket }) {
 
   createBtn.addEventListener('click', () => onNavigate('create-room'));
   joinBtn.addEventListener('click', () => onNavigate('join-room'));
+
+  const testPlayerBtn = container.querySelector('#btn-test-player');
+  if (testPlayerBtn) {
+    bindBtnSound(testPlayerBtn);
+    testPlayerBtn.addEventListener('click', async () => {
+      testPlayerBtn.disabled = true;
+      const res = await socketClient.emitAsync(SOCKET_EVENTS.TEST_JOIN_AS_PLAYER, {
+        playerName: 'Tester'
+      });
+      if (res.ok) {
+        socketClient.saveSession({
+          roomCode: res.roomCode,
+          role: res.role,
+          slotIndex: res.slotIndex,
+          sessionToken: res.sessionToken
+        });
+        onRoomEntered?.(res);
+      } else {
+        testPlayerBtn.disabled = false;
+        window.alert(res.error || 'Gagal memulai mode test player.');
+      }
+    });
+  }
   settingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   saveSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
