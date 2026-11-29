@@ -371,7 +371,8 @@ export class CharacterManager {
     this.activeSpotlight = activeSpotlight;
     this.characters = new Map();
 
-    const initialTableY = scene.userData.tableTopY || 1.25;
+    const initialTableY = scene.userData.tableTopY || 0.72;
+
     const initialChairY = scene.userData.chairTopY || 0.37;
 
     // Host di atas permukaan meja
