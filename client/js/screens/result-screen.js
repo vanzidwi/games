@@ -108,7 +108,7 @@ function createConfettiHtml() {
   return html;
 }
 
-function showEndgameIntro(container, { hostWon, isHost, hostName }, onDone) {
+function showEndgameIntro(container, { hostWon, isHost, hostName, lostByPoll }, onDone) {
   let badge = '';
   let title = '';
   let sub = '';
@@ -120,7 +120,11 @@ function showEndgameIntro(container, { hostWon, isHost, hostName }, onDone) {
   } else {
     badge = isHost ? '💀 HOST KALAH' : '🎉 PLAYER MENANG!';
     title = isHost ? 'SAATNYA HUKUMAN!' : 'HOST TUMBANG!';
-    sub = isHost ? 'Batas LEWATI 2/2 tercapai' : 'Host siap menerima Roda Hukuman!';
+    if (lostByPoll) {
+      sub = 'Polling penonton: Bohong lebih banyak!';
+    } else {
+      sub = isHost ? 'Batas LEWATI 2/2 tercapai' : 'Host siap menerima Roda Hukuman!';
+    }
   }
 
   const introEl = document.createElement('div');
@@ -254,9 +258,11 @@ export function renderResultScreen(container, { session, initialState, stage, on
   const homeBtn = container.querySelector('#btn-wheel-home');
 
   if (!skipIntro) {
+    const lostByPoll =
+      (initialState.gameProgress?.skipCount ?? 0) < (initialState.gameProgress?.maxSkips ?? 2);
     cancelIntro = showEndgameIntro(
       container,
-      { hostWon: false, isHost, hostName: initialState.host.name },
+      { hostWon: false, isHost, hostName: initialState.host.name, lostByPoll },
       () => {
         overlayEl.classList.remove('hidden');
         overlayEl.classList.add('fade-in-panel');
