@@ -62,6 +62,11 @@ export class CameraController {
     this.controls.panSpeed = 0.7 * sens;
   }
 
+  setMenuOrbit(enabled) {
+    this.controls.autoRotate = Boolean(enabled);
+    this.controls.autoRotateSpeed = 0.75;
+  }
+
   setPreset(presetName) {
     this.transitionPos = null;
     this.transitionTarget = null;
