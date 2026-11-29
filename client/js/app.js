@@ -9,6 +9,7 @@ import { renderObsOverlay } from './screens/overlay.js';
 import { renderResultScreen } from './screens/result-screen.js';
 import { socketClient } from './socket.js';
 import { StudioStage } from './three/studio-stage.js';
+import { spawnFloatingReaction } from './utils/floating-reactions.js';
 import { soundFX } from './utils/sound.js';
 
 function checkWebGLSupport() {
@@ -248,6 +249,10 @@ function initApp() {
 
   socket.on(SOCKET_EVENTS.CHARACTER_ANIMATION, ({ targetId, animation }) => {
     stage.animController.triggerAnimation(targetId, animation);
+  });
+
+  socket.on(SOCKET_EVENTS.REACTION_BROADCAST, ({ emoji } = {}) => {
+    spawnFloatingReaction(emoji);
   });
 
   socket.on(SOCKET_EVENTS.WHEEL_RESULT, (result) => {
