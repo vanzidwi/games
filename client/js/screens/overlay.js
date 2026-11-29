@@ -2,6 +2,7 @@ import { GAME_CONFIG, GAME_STATES } from '@shared/constants.js';
 import { SOCKET_EVENTS } from '@shared/event-names.js';
 import { socketClient } from '../socket.js';
 import { escapeHtml } from '../utils/escape-html.js';
+import { spawnFloatingReaction } from '../utils/floating-reactions.js';
 
 /**
  * OBS Browser Source Overlay (/overlay/ROOMCODE?token=...)
@@ -86,6 +87,9 @@ export function renderObsOverlay(container, { roomCode, overlayToken, stage }) {
   });
   socket.on(SOCKET_EVENTS.ANSWER_RESULT, () => {
     stage.speechOverlay.hideQuestion();
+  });
+  socket.on(SOCKET_EVENTS.REACTION_BROADCAST, ({ emoji } = {}) => {
+    spawnFloatingReaction(emoji);
   });
   socket.on(SOCKET_EVENTS.CHARACTER_ANIMATION, ({ targetId, animation }) => {
     stage.animController.triggerAnimation(targetId, animation);
