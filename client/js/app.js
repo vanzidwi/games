@@ -78,6 +78,7 @@ function initApp() {
       stage.speechOverlay.hideQuestion();
       stage.speechOverlay.hideHostAnswer();
       stage.hostLookController.setTargetPlayer(null);
+      stage.setCrisisMode(false);
       activeScreenController = renderMainMenu(uiRoot, {
         onNavigate: navigate,
         socket
@@ -165,7 +166,9 @@ function initApp() {
       state.state === GAME_STATES.WAITING || state.state === GAME_STATES.LOBBY_READY;
     stage.speechOverlay.syncNameplates(state, inLobby);
     stage.hostLookController.setTargetPlayer(state.gameProgress?.activePlayerId || null);
-    stage.animController.setHostPanic(state.gameProgress?.skipCount >= 1);
+    const isCrisis = (state.gameProgress?.skipCount || 0) >= 1;
+    stage.animController.setHostPanic(isCrisis);
+    stage.setCrisisMode(isCrisis);
 
     if (inLobby) {
       if (currentScreenName !== 'lobby') navigate('lobby', { initialState: state });
