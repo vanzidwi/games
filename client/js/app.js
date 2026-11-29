@@ -216,6 +216,8 @@ function initApp() {
     stage.speechOverlay.showQuestion(activePlayerId, activePlayerId, question);
     if (currentSession?.role === ROLES.HOST) {
       stage.focusOnPlayer(activePlayerId);
+    } else if (currentSession) {
+      stage.focusBehindPlayer(activePlayerId);
     }
   });
 
@@ -230,8 +232,11 @@ function initApp() {
     }
   });
 
-  socket.on(SOCKET_EVENTS.TURN_START, () => {
+  socket.on(SOCKET_EVENTS.TURN_START, ({ activePlayerId } = {}) => {
     stage.speechOverlay.hideHostAnswer();
+    if (activePlayerId && currentSession && currentSession.role !== ROLES.HOST) {
+      stage.focusBehindPlayer(activePlayerId);
+    }
   });
 
   socket.on(SOCKET_EVENTS.GAME_TURN_CHANGED, () => {
