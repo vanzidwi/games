@@ -1,7 +1,8 @@
 import { ANSWERS, ENABLE_TEST_BOTS, GAME_CONFIG, GAME_STATES, POLL_OPTIONS, ROLES } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
+import { evaluateHostWinOutcome } from '../game/game-rules.js';
 import { transitionGameState } from '../game/game-state.js';
-import { scheduleBotHostAnswer, scheduleBotQuestion, scheduleBotSpectatorVotes } from '../game/test-bots.js';
+import { scheduleBotHostAnswer, scheduleBotHostWheelSpin, scheduleBotQuestion, scheduleBotSpectatorVotes } from '../game/test-bots.js';
 import { getClientIp, RateLimiter, validateQuestion } from '../game/validators.js';
 import { punishmentManager } from '../managers/punishment-manager.js';
 import { roomManager } from '../managers/room-manager.js';
@@ -44,18 +45,53 @@ export function startNextTurn(io, room) {
 
   const next = turnManager.advanceToNextValidTurn(room);
   if (next.done) {
-    transitionGameState(room, GAME_STATES.HOST_WON);
-    roomManager.markRoomFinished(room);
+    const outcome = evaluateHostWinOutcome(room);
     room.gameProgress.questionDeadline = null;
     room.gameProgress.activePlayerId = null;
     room.gameProgress.activeSlot = null;
+    room.gameProgress.currentQuestion = null;
+    room.gameProgress.poll.active = false;
 
+    if (outcome.hostWon) {
+      transitionGameState(room, GAME_STATES.HOST_WON);
+      roomManager.markRoomFinished(room);
+
+      io.to(room.roomCode).emit(SOCKET_EVENTS.GAME_OVER, {
+        winner: 'HOST',
+        reason: outcome.reason,
+        skipCount: room.gameProgress.skipCount,
+        pollTotals: {
+          honestCount: outcome.honestCount,
+          lieCount: outcome.lieCount,
+          totalVotes: outcome.totalVotes
+        }
+      });
+      io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
+      return;
+    }
+
+    transitionGameState(room, GAME_STATES.HOST_LOST);
+    transitionGameState(room, GAME_STATES.WHEEL_READY);
+
+    io.to(room.roomCode).emit(SOCKET_EVENTS.CHARACTER_ANIMATION, {
+      targetId: 'HOST',
+      animation: 'defeat'
+    });
     io.to(room.roomCode).emit(SOCKET_EVENTS.GAME_OVER, {
-      winner: 'HOST',
-      reason: 'ALL_TURNS_COMPLETED',
-      skipCount: room.gameProgress.skipCount
+      winner: 'PLAYERS',
+      reason: outcome.reason,
+      skipCount: room.gameProgress.skipCount,
+      pollTotals: {
+        honestCount: outcome.honestCount,
+        lieCount: outcome.lieCount,
+        totalVotes: outcome.totalVotes
+      }
     });
     io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
+
+    if (ENABLE_TEST_BOTS && room.host.isBot) {
+      scheduleBotHostWheelSpin(io, room, roomManager);
+    }
     return;
   }
 
