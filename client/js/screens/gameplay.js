@@ -4,6 +4,7 @@ import {
   GAME_CONFIG,
   GAME_STATES,
   POLL_OPTIONS,
+  REACTION_EMOJIS,
   ROLES
 } from '@shared/constants.js';
 import { SOCKET_EVENTS } from '@shared/event-names.js';
@@ -52,6 +53,11 @@ export function renderGameplay(container, { session, initialState, stage }) {
 
       <div class="gp-bottom-stack">
         <div class="gp-bottom-notices">
+          <div id="gp-reaction-dock" class="reaction-dock hidden">
+            ${REACTION_EMOJIS.map(
+              (em) => `<button class="btn-reaction" data-reaction="${em}" type="button">${em}</button>`
+            ).join('')}
+          </div>
           <div id="gp-turn-banner" class="gp-turn-banner">Memulai pertandingan...</div>
           <div id="gp-poll-bar" class="gp-poll-bar hidden">
             <div class="poll-labels">
@@ -86,6 +92,14 @@ export function renderGameplay(container, { session, initialState, stage }) {
   const bottomArea = container.querySelector('#gp-bottom-area');
   const pauseOverlay = container.querySelector('#host-pause-overlay');
   const pauseCountdownEl = container.querySelector('#pause-countdown');
+  const reactionDock = container.querySelector('#gp-reaction-dock');
+
+  reactionDock.querySelectorAll('[data-reaction]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const emoji = btn.dataset.reaction;
+      socketClient.emitAsync(SOCKET_EVENTS.REACTION_SEND, { emoji });
+    });
+  });
 
   camToggleBtn.addEventListener('click', () => {
     soundFX.click();
@@ -207,9 +221,11 @@ export function renderGameplay(container, { session, initialState, stage }) {
   const renderPlayerControls = (state) => {
     const me = state.players.find((p) => p.slotIndex === session.slotIndex);
     if (isSpectatorRole || me?.spectatorOnly) {
+      reactionDock.classList.remove('hidden');
       renderSpectatorControls(state);
       return;
     }
+    reactionDock.classList.add('hidden');
 
     const isMyTurn = state.gameProgress.activeSlot === session.slotIndex;
     const activePlayer = state.players.find((p) => p.slotIndex === state.gameProgress.activeSlot);
