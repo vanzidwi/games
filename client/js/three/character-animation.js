@@ -11,6 +11,7 @@ export class CharacterAnimationController {
     this.blinkTimer = 0;
     this.nextBlinkAt = 2.5;
     this.isHostPanicking = false;
+    this.isMainMenu = false;
   }
 
   triggerAnimation(charId, type, duration = 1.4) {
@@ -26,6 +27,13 @@ export class CharacterAnimationController {
       this.applyAdditiveEuler(rightArm, 0, 0, 0);
     }
     this.activeAnimations.clear();
+  }
+
+  setMainMenuMode(enabled) {
+    this.isMainMenu = Boolean(enabled);
+    if (!this.isMainMenu) {
+      this.clearAll();
+    }
   }
 
   setHostPanic(panic) {
@@ -71,6 +79,24 @@ export class CharacterAnimationController {
       }
 
       const anim = this.activeAnimations.get(char.id);
+      if (!anim && this.isMainMenu) {
+        if (char.id === 'HOST') {
+          this.applyAdditiveEuler(head, Math.sin(elapsedTotal * 1.8) * 0.08, Math.sin(elapsedTotal * 0.9) * 0.18, 0);
+          this.applyAdditiveEuler(rightArm, -Math.PI * 0.65, 0, Math.sin(elapsedTotal * 3.8) * 0.22);
+          this.applyAdditiveEuler(leftArm, 0, 0, Math.sin(elapsedTotal * 1.6) * 0.05);
+        } else {
+          const phase = elapsedTotal + offset * 1.3;
+          this.applyAdditiveEuler(torso, 0, 0, Math.sin(phase * 1.4) * 0.04);
+          this.applyAdditiveEuler(head, Math.sin(phase * 1.9) * 0.07, Math.sin(phase * 1.1) * 0.16, 0);
+          const waveGate = Math.max(0, Math.sin(phase * 0.75));
+          this.applyAdditiveEuler(
+            rightArm,
+            -waveGate * Math.PI * 0.52,
+            0,
+            waveGate * Math.sin(phase * 4.2) * 0.18
+          );
+        }
+      }
       if (anim) {
         anim.elapsed += dt;
         const t = anim.elapsed;
