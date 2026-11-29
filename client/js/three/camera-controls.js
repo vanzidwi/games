@@ -85,7 +85,7 @@ export class CameraController {
     } else {
       dir.normalize();
     }
-        const sideX = -dir.z;
+    const sideX = -dir.z;
     const sideZ = dir.x;
     this.transitionPos = new THREE.Vector3(
       -dir.x * 7.5 + sideX * 1.1,
@@ -93,7 +93,19 @@ export class CameraController {
       -dir.z * 7.5 + sideZ * 1.1
     );
     this.transitionTarget = new THREE.Vector3(p.x * 0.35, 1.1, p.z * 0.35);
+  }
 
+  focusBehindCharacter(char) {
+    if (!char) return;
+    const p = char.root.position.clone();
+    const dir = new THREE.Vector3(p.x, 0, p.z);
+    if (dir.lengthSq() < 0.001) {
+      dir.set(0, 0, 1);
+    } else {
+      dir.normalize();
+    }
+    this.transitionPos = new THREE.Vector3(dir.x * 7.4, 4.8, dir.z * 7.4);
+    this.transitionTarget = new THREE.Vector3(p.x * 0.15, 1.35, p.z * 0.15);
   }
 
   update() {
