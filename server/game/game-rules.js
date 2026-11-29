@@ -70,11 +70,68 @@ export function canStartGame(room) {
 }
 
 /**
- * Menentukan apakah Host menang (10 giliran selesai dan LEWATI < 2).
+ * Menghitung total hasil polling Jujur vs Bohong dari seluruh riwayat pertanyaan.
+ */
+export function getAggregatePollTotals(room) {
+  const history = room?.gameProgress?.questionHistory || [];
+  let honestCount = 0;
+  let lieCount = 0;
+
+  for (const item of history) {
+    if (item?.poll) {
+      honestCount += item.poll.honestCount || 0;
+      lieCount += item.poll.lieCount || 0;
+    }
+  }
+
+  return { honestCount, lieCount, totalVotes: honestCount + lieCount };
+}
+
+/**
+ * Mengevaluasi hasil menang/kalah Host setelah permainan selesai:
+ * - Jika skipCount >= MAX_SKIPS (2x), Host tetap kalah.
+ * - Jika ada polling penonton (totalVotes > 0), Host menang jika Jujur >= Bohong,
+ *   dan kalah jika Bohong lebih banyak dari Jujur.
+ * - Jika tidak ada polling (totalVotes === 0), hasil hanya ditentukan oleh jumlah LEWATI.
+ */
+export function evaluateHostWinOutcome(room) {
+  const { honestCount, lieCount, totalVotes } = getAggregatePollTotals(room);
+
+  if (room.gameProgress.skipCount >= GAME_CONFIG.MAX_SKIPS) {
+    return {
+      hostWon: false,
+      reason: 'MAX_SKIPS_REACHED',
+      honestCount,
+      lieCount,
+      totalVotes
+    };
+  }
+
+  if (totalVotes > 0 && lieCount > honestCount) {
+    return {
+      hostWon: false,
+      reason: 'POLL_LIE_MAJORITY',
+      honestCount,
+      lieCount,
+      totalVotes
+    };
+  }
+
+  return {
+    hostWon: true,
+    reason: totalVotes > 0 ? 'POLL_HONEST_MAJORITY' : 'ALL_TURNS_COMPLETED',
+    honestCount,
+    lieCount,
+    totalVotes
+  };
+}
+
+/**
+ * Menentukan apakah Host menang (10 giliran selesai dan memenuhi syarat kemenangan).
  */
 export function isHostWinConditionMet(room) {
-  return (
-    room.gameProgress.completedTurns >= GAME_CONFIG.TOTAL_QUESTIONS &&
-    room.gameProgress.skipCount < GAME_CONFIG.MAX_SKIPS
-  );
+  if (room.gameProgress.completedTurns < GAME_CONFIG.TOTAL_QUESTIONS) {
+    return false;
+  }
+  return evaluateHostWinOutcome(room).hostWon;
 }
