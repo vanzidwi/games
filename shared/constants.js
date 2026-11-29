@@ -85,3 +85,5 @@ export const AVATAR_ACCESSORIES = Object.freeze([
 ]);
 // Ubah ke false sebelum publish untuk menonaktifkan tombol Mode Test Bot
 export const ENABLE_TEST_BOTS = true;
+
+export const REACTION_EMOJIS = Object.freeze(['😂', '🔥', '😱', '🤥', '👏']);
