@@ -19,7 +19,6 @@ export function renderLobby(container, { session, initialState, onLeave }) {
           <strong id="lobby-room-code" class="room-code-badge">${escapeHtml(initialState.roomCode)}</strong>
           <button id="btn-copy-code" class="btn-pill-mini" type="button">Salin</button>
           <span id="lobby-spectator-badge" class="btn-pill-mini">👁️ ${initialState.spectatorCount || 0}</span>
-          ${isHost && session.overlayToken ? `<button id="btn-copy-obs" class="btn-pill-mini btn-obs" type="button">OBS</button>` : ''}
         </div>
         <button id="btn-leave-room" class="btn-pill-mini btn-danger" type="button">Keluar</button>
       </header>
@@ -115,7 +114,6 @@ export function renderLobby(container, { session, initialState, onLeave }) {
   const slotsEl = container.querySelector('#lobby-slots');
   const punishmentListEl = container.querySelector('#punishment-list');
   const copyCodeBtn = container.querySelector('#btn-copy-code');
-  const copyObsBtn = container.querySelector('#btn-copy-obs');
   const leaveBtn = container.querySelector('#btn-leave-room');
   const spectatorBadgeEl = container.querySelector('#lobby-spectator-badge');
 
@@ -165,16 +163,6 @@ export function renderLobby(container, { session, initialState, onLeave }) {
     copyCodeBtn.textContent = '✓';
     setTimeout(() => (copyCodeBtn.textContent = 'Salin'), 1500);
   });
-
-  if (copyObsBtn) {
-    copyObsBtn.addEventListener('click', () => {
-      soundFX.click();
-      const url = `${window.location.origin}/overlay/${initialState.roomCode}?token=${session.overlayToken}`;
-      navigator.clipboard?.writeText(url).catch(() => {});
-      copyObsBtn.textContent = '✓ OBS';
-      setTimeout(() => (copyObsBtn.textContent = 'OBS'), 1500);
-    });
-  }
 
   leaveBtn.addEventListener('click', async () => {
     soundFX.click();
