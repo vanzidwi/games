@@ -30,7 +30,7 @@ export function renderMainMenu(container, { onNavigate, socket, onRoomEntered })
 
       <div class="menu-title-header">
         <h1 class="minimal-title">
-          PASTI GUA <span>JAWAB!</span>
+          TANYA <span>JAWAB!</span>
         </h1>
         <p class="minimal-tagline">"Gua Cuma Bisa Jawab YA dan TIDAK"</p>
       </div>
