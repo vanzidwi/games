@@ -15,6 +15,7 @@ export const SOCKET_EVENTS = Object.freeze({
   PUNISHMENT_UPDATE: 'punishment:update',
   GAME_START: 'game:start',
   TEST_FILL_BOTS: 'test:fill_bots',
+  TEST_JOIN_AS_PLAYER: 'test:join_as_player',
 
   // Event gameplay
   TURN_START: 'turn:start',
