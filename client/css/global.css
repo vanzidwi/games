@@ -146,3 +146,13 @@ body.obs-transparent {
   color: #b45309;
   font-weight: 800;
 }
+.creator-watermark a {
+  pointer-events: auto;
+  color: #0f172a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.creator-watermark a:hover {
+  text-decoration: underline;
+}
