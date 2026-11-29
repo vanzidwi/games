@@ -39,6 +39,42 @@ export class SpeechBubbleOverlay {
       this.container.appendChild(el);
       this.nameplates.set(char.id, el);
     }
+
+    this.menuRoleActive = false;
+    this.menuCallbacks = {};
+
+    this.menuHostEl = document.createElement('button');
+    this.menuHostEl.type = 'button';
+    this.menuHostEl.className = 'menu-3d-role-pill role-host hidden';
+    this.menuHostEl.innerHTML = '👑 Jadi Host';
+    this.menuHostEl.addEventListener('click', () => this.menuCallbacks.onSelectHost?.());
+    this.container.appendChild(this.menuHostEl);
+
+    this.menuPlayerEl = document.createElement('div');
+    this.menuPlayerEl.className = 'menu-3d-choice-card hidden';
+    this.menuPlayerEl.innerHTML = `
+      <button type="button" class="btn-3d-role role-player">🎮 Jadi Player</button>
+      <button type="button" class="btn-3d-role role-spectator">👁️ Jadi Penonton</button>
+    `;
+    this.menuPlayerEl.querySelector('.role-player').addEventListener('click', () =>
+      this.menuCallbacks.onSelectPlayer?.()
+    );
+    this.menuPlayerEl.querySelector('.role-spectator').addEventListener('click', () =>
+      this.menuCallbacks.onSelectSpectator?.()
+    );
+    this.container.appendChild(this.menuPlayerEl);
+  }
+
+  showMenuRoleLabels(callbacks = {}) {
+    this.menuCallbacks = callbacks;
+    this.menuRoleActive = true;
+  }
+
+  hideMenuRoleLabels() {
+    this.menuRoleActive = false;
+    this.menuCallbacks = {};
+    this.menuHostEl.classList.add('hidden');
+    this.menuPlayerEl.classList.add('hidden');
   }
 
   showHostAnswer(answer) {
@@ -182,9 +218,38 @@ export class SpeechBubbleOverlay {
         }
       }
     }
+
+    if (this.menuRoleActive) {
+      const hostChar = this.characterManager.getCharacter('HOST');
+      if (hostChar && hostChar.visible) {
+        const pos = this.projectToScreen(hostChar.headAnchor, 0.35);
+        if (pos.visible) {
+          this.menuHostEl.classList.remove('hidden');
+          this.menuHostEl.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -100%)`;
+        } else {
+          this.menuHostEl.classList.add('hidden');
+        }
+      }
+
+      const playerChar = this.characterManager.getCharacter('P3');
+      if (playerChar && playerChar.visible) {
+        const pos = this.projectToScreen(playerChar.headAnchor, 0.32);
+        if (pos.visible) {
+          this.menuPlayerEl.classList.remove('hidden');
+          const viewW = this.container.clientWidth || window.innerWidth;
+          const halfW = 115;
+          const clampedX = Math.max(halfW, Math.min(viewW - halfW, pos.x));
+          this.menuPlayerEl.style.transform = `translate3d(${clampedX}px, ${pos.y}px, 0) translate(-50%, -100%)`;
+        } else {
+          this.menuPlayerEl.classList.add('hidden');
+        }
+      }
+    }
   }
 
   dispose() {
+    this.menuHostEl.remove();
+    this.menuPlayerEl.remove();
     this.bubbleEl.remove();
     this.hostBubbleEl.remove();
     for (const el of this.nameplates.values()) {
