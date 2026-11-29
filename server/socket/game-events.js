@@ -1,4 +1,4 @@
-import { ANSWERS, ENABLE_TEST_BOTS, GAME_CONFIG, GAME_STATES, POLL_OPTIONS, ROLES } from '../../shared/constants.js';
+import { ANSWERS, ENABLE_TEST_BOTS, GAME_CONFIG, GAME_STATES, POLL_OPTIONS, REACTION_EMOJIS, ROLES } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
 import { evaluateHostWinOutcome } from '../game/game-rules.js';
 import { transitionGameState } from '../game/game-state.js';
@@ -442,5 +442,27 @@ export function registerGameEvents(io, socket) {
     }, 4800);
 
     return reply({ ok: true, result: room.gameProgress.wheelResult });
+  });
+
+  // Penonton (atau peserta) mengirim reaksi emoji melayang
+  socket.on(SOCKET_EVENTS.REACTION_SEND, (payload = {}, callback) => {
+    const reply = typeof callback === 'function' ? callback : () => {};
+    if (!actionLimiter.allow(`${socket.id}:reaction`, 8, 4000)) {
+      return reply({ ok: false, error: 'Terlalu cepat mengirim reaksi.' });
+    }
+
+    const binding = roomManager.getSocketBinding(socket.id);
+    if (!binding) return reply({ ok: false, error: 'Tidak terhubung ke room.' });
+
+    const room = roomManager.getRoom(binding.roomCode);
+    if (!room) return reply({ ok: false, error: 'Room tidak ditemukan.' });
+
+    const emoji = payload.emoji;
+    if (typeof emoji !== 'string' || !REACTION_EMOJIS.includes(emoji)) {
+      return reply({ ok: false, error: 'Emoji reaksi tidak valid.' });
+    }
+
+    io.to(room.roomCode).emit(SOCKET_EVENTS.REACTION_BROADCAST, { emoji });
+    return reply({ ok: true });
   });
 }
