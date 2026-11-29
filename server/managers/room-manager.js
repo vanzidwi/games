@@ -5,7 +5,6 @@ import { timerManager } from './timer-manager.js';
 
 export const ROOM_LIMITS = Object.freeze({
   MAX_TOTAL_ROOMS: 200,
-  MAX_ROOMS_PER_IP: 3,
   MAX_SPECTATORS_PER_ROOM: 100,
   ROOM_IDLE_TTL_MS: 30 * 60 * 1000, // 30 menit tidak aktif -> dihapus
   FINISHED_ROOM_TTL_MS: 5 * 60 * 1000 // 5 menit setelah selesai -> dihapus
@@ -15,15 +14,6 @@ export class RoomManager {
   constructor() {
     this.rooms = new Map();
     this.socketIndex = new Map();
-  }
-
-  countRoomsByIp(ip) {
-    if (!ip) return 0;
-    let count = 0;
-    for (const room of this.rooms.values()) {
-      if (room.creatorIp === ip) count += 1;
-    }
-    return count;
   }
 
   createRoom(hostName, hostSocketId, creatorIp = 'unknown') {
