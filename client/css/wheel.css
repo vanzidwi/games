@@ -1,56 +1,231 @@
+/* Intro Animasi Menang / Kalah di atas stage 3D */
+.endgame-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(12, 16, 38, 0.28), rgba(12, 16, 38, 0.62));
+  cursor: pointer;
+  transition: opacity 0.32s ease;
+}
+
+.endgame-intro-overlay.is-fading {
+  opacity: 0;
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -14px;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  opacity: 0.92;
+  animation: confettiFall linear infinite;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+.endgame-banner {
+  position: relative;
+  text-align: center;
+  padding: 20px 28px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  animation: bannerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-win .endgame-banner {
+  border-color: rgba(251, 191, 36, 0.5);
+  box-shadow: 0 20px 55px rgba(251, 191, 36, 0.2);
+}
+
+.intro-lose .endgame-banner {
+  border-color: rgba(248, 113, 113, 0.5);
+  box-shadow: 0 20px 55px rgba(239, 68, 68, 0.22);
+}
+
+@keyframes bannerPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.endgame-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18);
+  color: var(--accent-gold);
+  margin-bottom: 8px;
+}
+
+.intro-lose .endgame-badge {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+}
+
+.endgame-title {
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.endgame-sub {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+/* Panel Hasil & Statistik Minimalis */
 .result-overlay {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  background: rgba(12, 16, 38, 0.75);
+  padding: 14px;
+  background: rgba(10, 14, 34, 0.52);
   overflow-y: auto;
+}
+
+.result-overlay.fade-in-panel {
+  animation: panelFadeIn 0.35s ease both;
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .result-card,
 .wheel-stage-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 440px;
   margin: auto;
-  background: var(--surface-card);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  padding: 24px 20px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 20px 18px;
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.result-header {
+  margin-bottom: 14px;
 }
 
 .result-badge {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 3px 11px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  background: rgba(52, 211, 153, 0.2);
-  color: var(--status-ok);
-  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--accent-gold);
+  margin-bottom: 6px;
 }
 
 .result-badge.badge-lose {
-  background: rgba(239, 68, 68, 0.25);
+  background: rgba(239, 68, 68, 0.22);
   color: #fecaca;
 }
 
-.win-card h1 {
-  color: var(--accent-gold);
-  margin-bottom: 10px;
+.win-card h1,
+.wheel-stage-card h2 {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
 }
 
-.win-card p {
-  color: #cbd5e1;
-  margin-bottom: 16px;
-  line-height: 1.5;
+.result-sub {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin-top: 3px;
 }
 
+/* Strip Statistik Ringkas */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stat-pill {
+  background: rgba(30, 41, 59, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.stat-val {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.stat-sep {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.stat-accent {
+  color: var(--accent-cyan);
+}
+
+/* Roda Hukuman */
 .wheel-wrapper {
-  margin: 14px auto;
+  margin: 10px auto;
   display: flex;
   justify-content: center;
 }
@@ -61,63 +236,101 @@
 }
 
 .wheel-result-banner {
-  background: rgba(251, 191, 36, 0.16);
-  border: 2px solid var(--accent-gold);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  margin-bottom: 14px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .wheel-result-banner span {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   color: var(--accent-gold);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.05em;
 }
 
 .wheel-result-banner strong {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   color: #fff;
 }
 
 .wheel-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* Rekap Pertanyaan & Polling */
+/* Rekap Pertanyaan & Polling Minimalis */
 .recap-box {
   text-align: left;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
-  padding: 10px 12px;
+  padding: 10px;
   margin-bottom: 14px;
 }
 
-.recap-title {
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--accent-gold);
+.recap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.recap-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  letter-spacing: 0.02em;
+}
+
+.recap-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
 }
 
 .recap-list {
   list-style: none;
-  max-height: 220px;
+  max-height: 205px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.recap-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.recap-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
 }
 
 .recap-item {
-  background: rgba(30, 41, 59, 0.7);
+  background: rgba(30, 41, 59, 0.55);
   border-radius: 10px;
-  padding: 8px 10px;
+  border-left: 3px solid #64748b;
+  padding: 7px 10px;
+}
+
+.recap-item.recap-yes {
+  border-left-color: #34d399;
+}
+
+.recap-item.recap-no {
+  border-left-color: #f87171;
+}
+
+.recap-item.recap-skip {
+  border-left-color: #fbbf24;
 }
 
 .recap-top {
@@ -125,47 +338,65 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .recap-player {
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: #94a3b8;
 }
 
 .recap-ans {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 900;
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 999px;
 }
 
 .recap-ans.ans-yes {
-  background: rgba(16, 185, 129, 0.22);
+  background: rgba(16, 185, 129, 0.2);
   color: #6ee7b7;
 }
 
 .recap-ans.ans-no {
-  background: rgba(239, 68, 68, 0.22);
+  background: rgba(239, 68, 68, 0.2);
   color: #fca5a5;
 }
 
 .recap-ans.ans-skip {
-  background: rgba(245, 158, 11, 0.22);
+  background: rgba(245, 158, 11, 0.2);
   color: #fde68a;
 }
 
 .recap-q {
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   color: #f8fafc;
-  line-height: 1.35;
+  line-height: 1.32;
   word-break: break-word;
 }
 
-.recap-poll {
-  margin-top: 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
+.recap-poll-wrap {
+  margin-top: 6px;
+}
+
+.recap-poll-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(248, 113, 113, 0.55);
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.recap-poll-fill {
+  height: 100%;
+  background: #34d399;
+  border-radius: 999px;
+}
+
+.recap-poll-meta {
+  font-size: 0.68rem;
+  font-weight: 600;
   color: #cbd5e1;
 }
