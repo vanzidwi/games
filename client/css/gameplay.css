@@ -546,3 +546,11 @@
 .host-answer-bubble.is-no {
   background: linear-gradient(135deg, #ef4444, #dc2626);
 }
+.pq-warn {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #fde68a;
+  line-height: 1.3;
+}
