@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CAMERA_PRESETS } from '@shared/constants.js';
 import { createStudioCamera } from './camera.js';
 import { CameraController } from './camera-controls.js';
 import { CharacterAnimationController } from './character-animation.js';
@@ -108,6 +109,18 @@ export class StudioStage {
     if (char && this.cameraControls) {
       this.cameraControls.focusBehindCharacter(char);
     }
+  }
+
+  playEndgameAnimation(hostWon) {
+    for (const char of this.characterManager.getAllCharacters()) {
+      if (!char.visible) continue;
+      if (char.id === 'HOST') {
+        this.animController.triggerAnimation('HOST', hostWon ? 'celebrate' : 'defeat', 5.0);
+      } else {
+        this.animController.triggerAnimation(char.id, hostWon ? 'defeat' : 'celebrate', 5.0);
+      }
+    }
+    this.setCameraPreset(hostWon ? CAMERA_PRESETS.HOST_VIEW : CAMERA_PRESETS.FREE);
   }
 
   resetCamera() {
