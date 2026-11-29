@@ -487,3 +487,19 @@
   color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
+@keyframes roleFloatBob {
+  0%, 100% {
+    top: 0px;
+  }
+  50% {
+    top: -6px;
+  }
+}
+
+.menu-3d-role-pill {
+  animation: roleFloatBob 2.6s ease-in-out infinite;
+}
+
+.menu-3d-choice-card {
+  animation: roleFloatBob 2.8s ease-in-out 0.4s infinite;
+}
