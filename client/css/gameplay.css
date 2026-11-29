@@ -234,8 +234,12 @@
 .btn-skip {
   background: linear-gradient(135deg, #fbbf24, #d97706);
   color: #111827;
+  font-size: 0.74rem;
+  line-height: 1.15;
+  text-align: center;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
+
 
 .ans-icon {
   font-size: 0.95rem;
