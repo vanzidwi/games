@@ -16,6 +16,7 @@ export const SOCKET_EVENTS = Object.freeze({
   GAME_START: 'game:start',
   TEST_FILL_BOTS: 'test:fill_bots',
   TEST_JOIN_AS_PLAYER: 'test:join_as_player',
+  TEST_JOIN_AS_SPECTATOR: 'test:join_as_spectator',
 
   // Event gameplay
   TURN_START: 'turn:start',
