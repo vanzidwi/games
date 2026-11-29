@@ -17,6 +17,17 @@ export class CharacterAnimationController {
     this.activeAnimations.set(charId, { type, elapsed: 0, duration });
   }
 
+  clearAll() {
+    for (const char of this.characterManager.getAllCharacters()) {
+      const { torso, head, leftArm, rightArm } = char.bones;
+      this.applyAdditiveEuler(torso, 0, 0, 0);
+      this.applyAdditiveEuler(head, 0, 0, 0);
+      this.applyAdditiveEuler(leftArm, 0, 0, 0);
+      this.applyAdditiveEuler(rightArm, 0, 0, 0);
+    }
+    this.activeAnimations.clear();
+  }
+
   setHostPanic(panic) {
     this.isHostPanicking = Boolean(panic);
   }
@@ -77,12 +88,21 @@ export class CharacterAnimationController {
         } else if (anim.type === 'nervous') {
           this.applyAdditiveEuler(torso, 0, 0, Math.sin(t * 18) * 0.05);
           this.applyAdditiveEuler(head, 0, 0, Math.sin(t * 10) * 0.1);
+        } else if (anim.type === 'celebrate') {
+          if (torso) {
+            torso.position.y += Math.abs(Math.sin(t * 7.5)) * 0.14;
+          }
+          this.applyAdditiveEuler(leftArm, -Math.PI * 0.78, 0, Math.sin(t * 10) * 0.25);
+          this.applyAdditiveEuler(rightArm, -Math.PI * 0.78, 0, -Math.sin(t * 10) * 0.25);
+          this.applyAdditiveEuler(head, Math.sin(t * 7.5) * 0.14, Math.sin(t * 3.5) * 0.18, 0);
         } else if (anim.type === 'defeat') {
-          this.applyAdditiveEuler(torso, 0.22, 0, 0);
-          this.applyAdditiveEuler(head, 0.32, 0, 0);
+          this.applyAdditiveEuler(torso, 0.26 + Math.sin(t * 2.2) * 0.03, 0, 0);
+          this.applyAdditiveEuler(head, 0.36, Math.sin(t * 3.2) * 0.15, 0);
+          this.applyAdditiveEuler(leftArm, 0.18, 0, 0.12);
+          this.applyAdditiveEuler(rightArm, 0.18, 0, -0.12);
         }
 
-        if (anim.elapsed >= anim.duration && anim.type !== 'defeat') {
+        if (anim.elapsed >= anim.duration && anim.type !== 'defeat' && anim.type !== 'celebrate') {
           this.applyAdditiveEuler(torso, 0, 0, 0);
           this.applyAdditiveEuler(leftArm, 0, 0, 0);
           this.applyAdditiveEuler(rightArm, 0, 0, 0);
