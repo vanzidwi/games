@@ -224,38 +224,7 @@ export function scheduleBotHostAnswer(
           roomManager.serializeRoomState(latestRoom)
         );
 
-        // Bot Host otomatis memutar roda hukuman setelah 1.8 detik
-        setTimeout(() => {
-          const wheelRoom = roomManager.getRoom(latestRoom.roomCode);
-          if (!wheelRoom || wheelRoom.state !== GAME_STATES.WHEEL_READY || wheelRoom.gameProgress.wheelSpun) {
-            return;
-          }
-          wheelRoom.gameProgress.wheelSpun = true;
-          transitionGameState(wheelRoom, GAME_STATES.WHEEL_SPINNING);
-          const result = punishmentManager.pickRandomPunishment(wheelRoom);
-          wheelRoom.gameProgress.wheelResult = {
-            index: result.index,
-            text: result.text,
-            totalSectors: wheelRoom.punishments.length
-          };
-          io.to(wheelRoom.roomCode).emit(SOCKET_EVENTS.WHEEL_RESULT, wheelRoom.gameProgress.wheelResult);
-          io.to(wheelRoom.roomCode).emit(
-            SOCKET_EVENTS.ROOM_STATE,
-            roomManager.serializeRoomState(wheelRoom)
-          );
-
-          setTimeout(() => {
-            const doneRoom = roomManager.getRoom(wheelRoom.roomCode);
-            if (doneRoom && doneRoom.state === GAME_STATES.WHEEL_SPINNING) {
-              transitionGameState(doneRoom, GAME_STATES.PUNISHMENT_RESULT);
-              roomManager.markRoomFinished(doneRoom);
-              io.to(doneRoom.roomCode).emit(
-                SOCKET_EVENTS.ROOM_STATE,
-                roomManager.serializeRoomState(doneRoom)
-              );
-            }
-          }, 4800);
-        }, 1800);
+        scheduleBotHostWheelSpin(io, latestRoom, roomManager);
         return;
       }
     }
@@ -357,4 +326,38 @@ export function scheduleBotQuestion(
       );
     }
   }, 1500);
+}
+
+export function scheduleBotHostWheelSpin(io, room, roomManager, delayMs = 3500) {
+  setTimeout(() => {
+    const wheelRoom = roomManager.getRoom(room.roomCode);
+    if (!wheelRoom || wheelRoom.state !== GAME_STATES.WHEEL_READY || wheelRoom.gameProgress.wheelSpun) {
+      return;
+    }
+    wheelRoom.gameProgress.wheelSpun = true;
+    transitionGameState(wheelRoom, GAME_STATES.WHEEL_SPINNING);
+    const result = punishmentManager.pickRandomPunishment(wheelRoom);
+    wheelRoom.gameProgress.wheelResult = {
+      index: result.index,
+      text: result.text,
+      totalSectors: wheelRoom.punishments.length
+    };
+    io.to(wheelRoom.roomCode).emit(SOCKET_EVENTS.WHEEL_RESULT, wheelRoom.gameProgress.wheelResult);
+    io.to(wheelRoom.roomCode).emit(
+      SOCKET_EVENTS.ROOM_STATE,
+      roomManager.serializeRoomState(wheelRoom)
+    );
+
+    setTimeout(() => {
+      const doneRoom = roomManager.getRoom(wheelRoom.roomCode);
+      if (doneRoom && doneRoom.state === GAME_STATES.WHEEL_SPINNING) {
+        transitionGameState(doneRoom, GAME_STATES.PUNISHMENT_RESULT);
+        roomManager.markRoomFinished(doneRoom);
+        io.to(doneRoom.roomCode).emit(
+          SOCKET_EVENTS.ROOM_STATE,
+          roomManager.serializeRoomState(doneRoom)
+        );
+      }
+    }, 4800);
+  }, delayMs);
 }
