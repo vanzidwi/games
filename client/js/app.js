@@ -79,6 +79,7 @@ function initApp() {
       stage.speechOverlay.hideHostAnswer();
       stage.hostLookController.setTargetPlayer(null);
       stage.setCrisisMode(false);
+      stage.animController.clearAll();
       activeScreenController = renderMainMenu(uiRoot, {
         onNavigate: navigate,
         socket,
@@ -156,6 +157,7 @@ function initApp() {
       activeScreenController = renderResultScreen(uiRoot, {
         session: currentSession,
         initialState: extra.initialState,
+        stage,
         onExitToMenu: () => {
           currentSession = null;
           navigate('main-menu');
