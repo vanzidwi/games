@@ -82,6 +82,7 @@ function initApp() {
       stage.setCrisisMode(false);
       stage.animController.clearAll();
       stage.setCameraPreset(CAMERA_PRESETS.MENU);
+      stage.setMenuMode(true);
       activeScreenController = renderMainMenu(uiRoot, {
         onNavigate: navigate,
         socket,
@@ -134,6 +135,7 @@ function initApp() {
     }
 
     if (screenName === 'lobby') {
+      stage.setMenuMode(false);
       stage.setCameraPreset(CAMERA_PRESETS.FREE);
       stage.characterManager.syncFromRoomState(extra.initialState);
       stage.speechOverlay.syncNameplates(extra.initialState, true);
@@ -149,6 +151,7 @@ function initApp() {
     }
 
     if (screenName === 'gameplay') {
+      stage.setMenuMode(false);
       activeScreenController = renderGameplay(uiRoot, {
         session: currentSession,
         initialState: extra.initialState,
@@ -158,6 +161,7 @@ function initApp() {
     }
 
     if (screenName === 'result') {
+      stage.setMenuMode(false);
       activeScreenController = renderResultScreen(uiRoot, {
         session: currentSession,
         initialState: extra.initialState,
