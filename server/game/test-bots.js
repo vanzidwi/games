@@ -5,6 +5,7 @@ import {
   GAME_CONFIG,
   GAME_STATES,
   POLL_OPTIONS,
+  REACTION_EMOJIS,
   ROLES
 } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
@@ -128,6 +129,10 @@ export function scheduleBotSpectatorVotes(io, room, expectedTurnIndex, roomManag
       };
 
       io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.POLL_UPDATE, summary);
+      if (Math.random() < 0.45) {
+        const emoji = REACTION_EMOJIS[Math.floor(Math.random() * REACTION_EMOJIS.length)];
+        io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.REACTION_BROADCAST, { emoji });
+      }
       io.to(latestRoom.roomCode).emit(
         SOCKET_EVENTS.ROOM_STATE,
         roomManager.serializeRoomState(latestRoom)
