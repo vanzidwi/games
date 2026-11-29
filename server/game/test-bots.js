@@ -1,9 +1,11 @@
 import {
+  ANSWERS,
   AVATAR_ACCESSORIES,
   AVATAR_COLORS,
   GAME_CONFIG,
   GAME_STATES,
-  POLL_OPTIONS
+  POLL_OPTIONS,
+  ROLES
 } from '../../shared/constants.js';
 import { SOCKET_EVENTS } from '../../shared/event-names.js';
 import { transitionGameState } from './game-state.js';
@@ -78,6 +80,19 @@ export function fillRoomWithBots(room) {
   return added;
 }
 
+export function createBotHostTestRoom(roomManager, playerManager, playerName, socketId, clientIp) {
+  const { room } = roomManager.createRoom('Bot Host', `bot-host-${Date.now()}`, clientIp);
+  room.host.isBot = true;
+  room.host.connected = true;
+
+  const added = playerManager.addPlayer(room, playerName, socketId);
+  const player = added.player;
+  roomManager.bindSocket(socketId, room.roomCode, ROLES.PLAYER, player.slotIndex, player.sessionToken);
+
+  fillRoomWithBots(room);
+  return { room, player };
+}
+
 export function scheduleBotSpectatorVotes(io, room, expectedTurnIndex, roomManager) {
   if (!room.testSpectatorBots) return;
 
@@ -120,7 +135,173 @@ export function scheduleBotSpectatorVotes(io, room, expectedTurnIndex, roomManag
   }
 }
 
-export function scheduleBotQuestion(io, room, expectedTurnIndex, roomManager) {
+export function scheduleBotHostAnswer(
+  io,
+  room,
+  expectedTurnIndex,
+  roomManager,
+  startNextTurnFn,
+  punishmentManager
+) {
+  setTimeout(() => {
+    const latestRoom = roomManager.getRoom(room.roomCode);
+    if (
+      !latestRoom ||
+      !latestRoom.host?.isBot ||
+      latestRoom.state !== GAME_STATES.ANSWERING ||
+      latestRoom.gameProgress.currentTurnIndex !== expectedTurnIndex ||
+      latestRoom.gameProgress.answerLocked
+    ) {
+      return;
+    }
+
+    const r = Math.random();
+    const answer = r < 0.42 ? ANSWERS.YES : r < 0.84 ? ANSWERS.NO : ANSWERS.SKIP;
+
+    roomManager.touchRoom(latestRoom);
+    latestRoom.gameProgress.answerLocked = true;
+    latestRoom.gameProgress.lastAnswer = answer;
+
+    const activePlayer = latestRoom.players[(latestRoom.gameProgress.activeSlot || 1) - 1];
+    const allowPoll = answer === ANSWERS.YES || answer === ANSWERS.NO;
+    latestRoom.gameProgress.poll = {
+      active: allowPoll,
+      honestCount: 0,
+      lieCount: 0,
+      voters: new Set(),
+      voterIps: new Set()
+    };
+
+    latestRoom.gameProgress.questionHistory.push({
+      turnNumber: latestRoom.gameProgress.currentTurnIndex + 1,
+      playerName: activePlayer?.name || latestRoom.gameProgress.activePlayerId || '-',
+      question: latestRoom.gameProgress.currentQuestion || '-',
+      answer,
+      poll: { honestCount: 0, lieCount: 0, totalVotes: 0 }
+    });
+
+    const animMap = {
+      [ANSWERS.YES]: 'nod',
+      [ANSWERS.NO]: 'shake',
+      [ANSWERS.SKIP]: 'nervous'
+    };
+
+    io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.CHARACTER_ANIMATION, {
+      targetId: 'HOST',
+      animation: animMap[answer]
+    });
+
+    if (answer === ANSWERS.SKIP) {
+      latestRoom.gameProgress.skipCount += 1;
+      io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.SKIP_UPDATE, {
+        skipCount: latestRoom.gameProgress.skipCount,
+        maxSkips: GAME_CONFIG.MAX_SKIPS
+      });
+
+      if (latestRoom.gameProgress.skipCount >= GAME_CONFIG.MAX_SKIPS) {
+        latestRoom.gameProgress.currentQuestion = null;
+        latestRoom.gameProgress.poll.active = false;
+        latestRoom.gameProgress.pendingTurnAdvance = false;
+        transitionGameState(latestRoom, GAME_STATES.HOST_LOST);
+        transitionGameState(latestRoom, GAME_STATES.WHEEL_READY);
+
+        io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.CHARACTER_ANIMATION, {
+          targetId: 'HOST',
+          animation: 'defeat'
+        });
+        io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.ANSWER_RESULT, {
+          answer,
+          skipCount: latestRoom.gameProgress.skipCount,
+          hostLost: true
+        });
+        io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.GAME_OVER, {
+          winner: 'PLAYERS',
+          reason: 'MAX_SKIPS_REACHED',
+          skipCount: latestRoom.gameProgress.skipCount
+        });
+        io.to(latestRoom.roomCode).emit(
+          SOCKET_EVENTS.ROOM_STATE,
+          roomManager.serializeRoomState(latestRoom)
+        );
+
+        // Bot Host otomatis memutar roda hukuman setelah 1.8 detik
+        setTimeout(() => {
+          const wheelRoom = roomManager.getRoom(latestRoom.roomCode);
+          if (!wheelRoom || wheelRoom.state !== GAME_STATES.WHEEL_READY || wheelRoom.gameProgress.wheelSpun) {
+            return;
+          }
+          wheelRoom.gameProgress.wheelSpun = true;
+          transitionGameState(wheelRoom, GAME_STATES.WHEEL_SPINNING);
+          const result = punishmentManager.pickRandomPunishment(wheelRoom);
+          wheelRoom.gameProgress.wheelResult = {
+            index: result.index,
+            text: result.text,
+            totalSectors: wheelRoom.punishments.length
+          };
+          io.to(wheelRoom.roomCode).emit(SOCKET_EVENTS.WHEEL_RESULT, wheelRoom.gameProgress.wheelResult);
+          io.to(wheelRoom.roomCode).emit(
+            SOCKET_EVENTS.ROOM_STATE,
+            roomManager.serializeRoomState(wheelRoom)
+          );
+
+          setTimeout(() => {
+            const doneRoom = roomManager.getRoom(wheelRoom.roomCode);
+            if (doneRoom && doneRoom.state === GAME_STATES.WHEEL_SPINNING) {
+              transitionGameState(doneRoom, GAME_STATES.PUNISHMENT_RESULT);
+              roomManager.markRoomFinished(doneRoom);
+              io.to(doneRoom.roomCode).emit(
+                SOCKET_EVENTS.ROOM_STATE,
+                roomManager.serializeRoomState(doneRoom)
+              );
+            }
+          }, 4800);
+        }, 1800);
+        return;
+      }
+    }
+
+    latestRoom.gameProgress.completedTurns += 1;
+    latestRoom.gameProgress.currentQuestion = null;
+    latestRoom.gameProgress.pendingTurnAdvance = true;
+
+    io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.ANSWER_RESULT, {
+      answer,
+      activePlayerId: latestRoom.gameProgress.activePlayerId,
+      skipCount: latestRoom.gameProgress.skipCount,
+      hostLost: false
+    });
+    io.to(latestRoom.roomCode).emit(
+      SOCKET_EVENTS.ROOM_STATE,
+      roomManager.serializeRoomState(latestRoom)
+    );
+
+    if (allowPoll && latestRoom.testSpectatorBots) {
+      scheduleBotSpectatorVotes(io, latestRoom, expectedTurnIndex, roomManager);
+    }
+
+    const advanceDelayMs = allowPoll ? 5000 : 1800;
+    setTimeout(() => {
+      const nextRoom = roomManager.getRoom(latestRoom.roomCode);
+      if (
+        nextRoom &&
+        nextRoom.state === GAME_STATES.ANSWERING &&
+        nextRoom.gameProgress.pendingTurnAdvance &&
+        !nextRoom.pausedByHostDisconnect
+      ) {
+        startNextTurnFn(io, nextRoom);
+      }
+    }, advanceDelayMs);
+  }, 2000);
+}
+
+export function scheduleBotQuestion(
+  io,
+  room,
+  expectedTurnIndex,
+  roomManager,
+  startNextTurnFn,
+  punishmentManager
+) {
   setTimeout(() => {
     const latestRoom = roomManager.getRoom(room.roomCode);
     if (
@@ -164,5 +345,16 @@ export function scheduleBotQuestion(io, room, expectedTurnIndex, roomManager) {
       SOCKET_EVENTS.ROOM_STATE,
       roomManager.serializeRoomState(latestRoom)
     );
+
+    if (latestRoom.host?.isBot && startNextTurnFn) {
+      scheduleBotHostAnswer(
+        io,
+        latestRoom,
+        expectedTurnIndex,
+        roomManager,
+        startNextTurnFn,
+        punishmentManager
+      );
+    }
   }, 1500);
 }
