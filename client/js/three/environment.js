@@ -135,21 +135,7 @@ function createStudioDecor(scene) {
   wallNeon.position.y = 1.32;
   decor.add(wallNeon);
 
-  // 3. Rangka lampu sorot panggung di atas
-  const trussMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.6, roughness: 0.4 });
-  const overheadTruss = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.045, 8, 48), trussMat);
-  overheadTruss.rotation.x = Math.PI / 2;
-  overheadTruss.position.y = 5.4;
-  decor.add(overheadTruss);
-
-  for (let i = 0; i < 6; i += 1) {
-    const a = (i / 6) * Math.PI * 2;
-    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.24, 12), micHeadMat);
-    lamp.position.set(Math.cos(a) * 4.6, 5.28, Math.sin(a) * 4.6);
-    lamp.lookAt(0, 1.2, 0);
-    lamp.rotateX(Math.PI / 2);
-    decor.add(lamp);
-  }
+  
 
   return decor;
 }
