@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 
+function shortestAngleDiff(current, target) {
+  const diff = (target - current + Math.PI) % (Math.PI * 2);
+  return diff < 0 ? diff + Math.PI * 2 - Math.PI : diff - Math.PI;
+}
+
 /**
- * Mengatur arah pandang karakter Host menggunakan rotasi bone neck & head secara lokal
- * relatif terhadap restQuaternion bone agar kompatibel dengan model GLB (CC_Base/Mixamo)
- * maupun rig stylized. Tidak pernah memutar keseluruhan tubuh Host.
+ * Mengatur rotasi singgasana + tubuh Host agar berputar mulus menghadap Player yang sedang bertanya,
+ * serta sedikit menganggukkan kepala ke arah Player.
  */
 export class HostLookController {
   constructor(characterManager) {
@@ -11,7 +15,7 @@ export class HostLookController {
     this.targetPlayerId = null;
     this.targetWorldPos = new THREE.Vector3();
     this.hostHeadWorld = new THREE.Vector3();
-    this.currentYaw = 0;
+    this.currentBodyYaw = 0;
     this.currentPitch = 0;
   }
 
@@ -23,7 +27,7 @@ export class HostLookController {
     const host = this.characterManager.getCharacter('HOST');
     if (!host) return;
 
-    let desiredYaw = 0;
+    let desiredBodyYaw = 0;
     let desiredPitch = 0;
 
     if (this.targetPlayerId) {
@@ -32,29 +36,32 @@ export class HostLookController {
         targetChar.headAnchor.getWorldPosition(this.targetWorldPos);
         host.headAnchor.getWorldPosition(this.hostHeadWorld);
 
-        const dx = this.targetWorldPos.x - this.hostHeadWorld.x;
+        const dx = this.targetWorldPos.x - host.root.position.x;
         const dy = this.targetWorldPos.y - this.hostHeadWorld.y;
-        const dz = this.targetWorldPos.z - this.hostHeadWorld.z;
+        const dz = this.targetWorldPos.z - host.root.position.z;
 
-        desiredYaw = Math.atan2(dx, dz);
+        desiredBodyYaw = Math.atan2(dx, dz);
         const horizDist = Math.max(0.1, Math.hypot(dx, dz));
-        desiredPitch = -Math.atan2(dy, horizDist);
-
-        desiredYaw = THREE.MathUtils.clamp(desiredYaw, -1.15, 1.15);
-        desiredPitch = THREE.MathUtils.clamp(desiredPitch, -0.3, 0.3);
+        desiredPitch = THREE.MathUtils.clamp(-Math.atan2(dy, horizDist), -0.22, 0.22);
       }
     }
 
-    const lerpFactor = Math.min(1, dt * 5.5);
-    this.currentYaw = THREE.MathUtils.lerp(this.currentYaw, desiredYaw, lerpFactor);
+    const lerpFactor = Math.min(1, dt * 5.0);
+    this.currentBodyYaw += shortestAngleDiff(this.currentBodyYaw, desiredBodyYaw) * lerpFactor;
     this.currentPitch = THREE.MathUtils.lerp(this.currentPitch, desiredPitch, lerpFactor);
 
-    const { neck, head } = host.bones;
+    // Putar singgasana + tubuh Host bersamaan
+    host.root.rotation.y = this.currentBodyYaw;
+    const throneGroup = this.characterManager.scene?.userData?.throneGroup;
+    if (throneGroup) {
+      throneGroup.rotation.y = this.currentBodyYaw;
+    }
 
+    const { neck, head } = host.bones;
     if (neck && neck !== head) {
       const neckRest = neck.userData.restQuaternion || new THREE.Quaternion();
       const neckDelta = new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(this.currentPitch * 0.4, this.currentYaw * 0.4, 0, 'YXZ')
+        new THREE.Euler(this.currentPitch * 0.4, 0, 0, 'YXZ')
       );
       neck.quaternion.copy(neckRest).multiply(neckDelta);
     }
@@ -63,7 +70,7 @@ export class HostLookController {
       const headRest = head.userData.restQuaternion || new THREE.Quaternion();
       const weight = neck && neck !== head ? 0.6 : 1.0;
       const headDelta = new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(this.currentPitch * weight, this.currentYaw * weight, 0, 'YXZ')
+        new THREE.Euler(this.currentPitch * weight, 0, 0, 'YXZ')
       );
       head.quaternion.copy(headRest).multiply(headDelta);
     }
