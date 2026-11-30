@@ -9,8 +9,8 @@ export function createStudioCamera(aspect = 16 / 9) {
 
 export const CAMERA_PRESET_TARGETS = Object.freeze({
   [CAMERA_PRESETS.MENU]: {
-    position: new THREE.Vector3(0, 8.2, 14.8),
-    target: new THREE.Vector3(0, 1.1, 0)
+    position: new THREE.Vector3(3.8, 15.2, 7.2),
+    target: new THREE.Vector3(0, 0.3, 0.2)
   },
   [CAMERA_PRESETS.FREE]: {
     position: new THREE.Vector3(0, 6.2, 10.5),
