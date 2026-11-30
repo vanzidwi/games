@@ -70,6 +70,18 @@ export class CameraController {
   setPreset(presetName) {
     this.transitionPos = null;
     this.transitionTarget = null;
+    if (presetName === CAMERA_PRESETS.MENU) {
+      const isPortrait = this.camera.aspect < 0.85;
+      if (isPortrait) {
+        this.camera.position.set(3.8, 15.2, 7.2);
+        this.controls.target.set(0, 0.3, 0.2);
+      } else {
+        this.camera.position.set(2.4, 11.2, 10.6);
+        this.controls.target.set(0, 0.6, 0);
+      }
+      this.controls.update();
+      return;
+    }
     const preset =
       CAMERA_PRESET_TARGETS[presetName] || CAMERA_PRESET_TARGETS[CAMERA_PRESETS.FREE];
     this.camera.position.copy(preset.position);
