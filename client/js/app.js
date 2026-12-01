@@ -57,6 +57,12 @@ function initApp() {
     return;
   }
 
+  const unlockBgm = () => {
+    soundFX.startBgm();
+  };
+  window.addEventListener('pointerdown', unlockBgm, { once: true });
+  window.addEventListener('keydown', unlockBgm, { once: true });
+
   const recordController = createRecordModeController(stage);
   const socket = socketClient.connect();
   let currentSession = null;
@@ -82,6 +88,7 @@ function initApp() {
       stage.speechOverlay.hideHostAnswer();
       stage.hostLookController.setTargetPlayer(null);
       stage.setCrisisMode(false);
+      soundFX.setBgmCrisis(false);
       stage.animController.clearAll();
       stage.setCameraPreset(CAMERA_PRESETS.MENU);
       stage.setMenuMode(true);
@@ -192,6 +199,7 @@ function initApp() {
     const isCrisis = (state.gameProgress?.skipCount || 0) >= 1;
     stage.animController.setHostPanic(isCrisis);
     stage.setCrisisMode(isCrisis);
+    soundFX.setBgmCrisis(isCrisis);
 
     if (inLobby) {
       if (currentScreenName !== 'lobby') navigate('lobby', { initialState: state });
