@@ -42,6 +42,27 @@ export function renderGameplay(container, { session, initialState, stage }) {
           <button class="btn-cam" data-preset="${CAMERA_PRESETS.PLAYER_VIEW}" type="button">Player</button>
           <button id="btn-reset-cam" class="btn-cam" type="button" title="Reset Kamera (R)">Reset</button>
         </div>
+
+        <div id="gp-poll-bar" class="gp-poll-bar hidden">
+          <div class="poll-header">
+            <span class="poll-title">📊 Poling Penonton</span>
+            <span id="poll-total-label" class="poll-total">0 suara</span>
+          </div>
+          <div class="poll-track">
+            <div id="poll-fill-honest" class="poll-fill honest" style="width: 50%"></div>
+            <div id="poll-fill-lie" class="poll-fill lie" style="width: 50%"></div>
+          </div>
+          <div class="poll-labels">
+            <span id="poll-honest-label" class="poll-pct honest">Jujur 0%</span>
+            <span id="poll-lie-label" class="poll-pct lie">Bohong 0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="gp-reaction-dock" class="reaction-dock hidden">
+        ${REACTION_EMOJIS.map(
+          (em) => `<button class="btn-reaction" data-reaction="${em}" type="button">${em}</button>`
+        ).join('')}
       </div>
 
       <div id="host-pause-overlay" class="pause-overlay hidden">
@@ -53,23 +74,7 @@ export function renderGameplay(container, { session, initialState, stage }) {
 
       <div class="gp-bottom-stack">
         <div class="gp-bottom-notices">
-          <div id="gp-reaction-dock" class="reaction-dock hidden">
-            ${REACTION_EMOJIS.map(
-              (em) => `<button class="btn-reaction" data-reaction="${em}" type="button">${em}</button>`
-            ).join('')}
-          </div>
           <div id="gp-turn-banner" class="gp-turn-banner">Memulai pertandingan...</div>
-          <div id="gp-poll-bar" class="gp-poll-bar hidden">
-            <div class="poll-labels">
-              <span id="poll-honest-label">Jujur 0%</span>
-              <span id="poll-total-label">0 suara</span>
-              <span id="poll-lie-label">Bohong 0%</span>
-            </div>
-            <div class="poll-track">
-              <div id="poll-fill-honest" class="poll-fill honest" style="width: 50%"></div>
-              <div id="poll-fill-lie" class="poll-fill lie" style="width: 50%"></div>
-            </div>
-          </div>
         </div>
 
         <footer id="gp-bottom-area" class="gp-bottom-area"></footer>
@@ -180,13 +185,15 @@ export function renderGameplay(container, { session, initialState, stage }) {
     if (state.state === GAME_STATES.ANSWERING && poll?.active) {
       bottomArea.innerHTML = `
         <div class="spectator-poll-box">
-          <div class="sp-title">${alreadyVoted ? 'Suara tercatat! Menunggu Host...' : 'Menurutmu, Host akan:'}</div>
+          <div class="sp-title">${alreadyVoted ? '✔ Suara tercatat · Menunggu Host...' : 'Menurutmu, Host akan:'}</div>
           <div class="spectator-vote-row">
             <button id="btn-vote-honest" class="btn-vote btn-vote-honest" type="button" ${alreadyVoted ? 'disabled' : ''}>
-               JUJUR!
+              <span class="vote-icon">✔</span>
+              <span>Jujur</span>
             </button>
             <button id="btn-vote-lie" class="btn-vote btn-vote-lie" type="button" ${alreadyVoted ? 'disabled' : ''}>
-               BOHONG!
+              <span class="vote-icon">✕</span>
+              <span>Bohong</span>
             </button>
           </div>
         </div>
