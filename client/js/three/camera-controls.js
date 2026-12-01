@@ -37,9 +37,16 @@ export class CameraController {
 
     this.transitionPos = null;
     this.transitionTarget = null;
+    this.cinematicMode = 'off';
+    this.cinematicTime = 0;
+    this.isDragging = false;
     this.controls.addEventListener('start', () => {
+      this.isDragging = true;
       this.transitionPos = null;
       this.transitionTarget = null;
+    });
+    this.controls.addEventListener('end', () => {
+      this.isDragging = false;
     });
 
     this.setPreset(CAMERA_PRESETS.FREE);
@@ -65,6 +72,20 @@ export class CameraController {
   setMenuOrbit(enabled) {
     this.controls.autoRotate = Boolean(enabled);
     this.controls.autoRotateSpeed = 0.75;
+  }
+
+  setCinematicMode(mode = 'off') {
+    this.cinematicMode = mode;
+    if (mode === 'orbit') {
+      this.controls.autoRotate = true;
+      this.controls.autoRotateSpeed = 0.9;
+    } else if (mode === 'cinematic') {
+      this.cinematicTime = 0;
+      this.controls.autoRotate = true;
+      this.controls.autoRotateSpeed = 1.15;
+    } else {
+      this.controls.autoRotate = false;
+    }
   }
 
   setPreset(presetName) {
@@ -136,6 +157,11 @@ export class CameraController {
         this.transitionPos = null;
         this.transitionTarget = null;
       }
+    }
+    if (this.cinematicMode === 'cinematic' && !this.isDragging && !this.transitionPos) {
+      this.cinematicTime += 0.016;
+      const desiredY = 7.4 + Math.sin(this.cinematicTime * 0.55) * 3.1;
+      this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, desiredY, 0.02);
     }
     this.controls.update();
     // Batasi pan agar kamera tidak keluar terlalu jauh dari area studio
