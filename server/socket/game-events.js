@@ -26,7 +26,7 @@ export function startNextTurn(io, room) {
 
   // Simpan hasil polling terakhir ke riwayat pertanyaan sebelum di-reset
   const lastHistory = room.gameProgress.questionHistory?.[room.gameProgress.questionHistory.length - 1];
-  if (lastHistory && room.gameProgress.poll) {
+  if (lastHistory && room.gameProgress.poll && room.gameProgress.poll.mode !== 'REJECT') {
     lastHistory.poll = {
       honestCount: room.gameProgress.poll.honestCount,
       lieCount: room.gameProgress.poll.lieCount,
@@ -35,8 +35,10 @@ export function startNextTurn(io, room) {
   }
 
   // Reset polling penonton setiap pergantian giliran
+  room.gameProgress.rejectBlocked = false;
   room.gameProgress.poll = {
     active: false,
+    mode: 'ANSWER',
     honestCount: 0,
     lieCount: 0,
     voters: new Set(),
@@ -175,10 +177,12 @@ export function registerGameEvents(io, socket) {
     room.gameProgress.questionDeadline = null;
     room.gameProgress.currentQuestion = validation.value;
     room.gameProgress.answerLocked = false;
+    room.gameProgress.rejectBlocked = false;
     room.gameProgress.pendingTurnAdvance = false;
 
     room.gameProgress.poll = {
       active: false,
+      mode: 'ANSWER',
       honestCount: 0,
       lieCount: 0,
       voters: new Set(),
@@ -212,7 +216,7 @@ export function registerGameEvents(io, socket) {
     return reply({ ok: true });
   });
 
-  // Penonton mengirim vote Jujur/Bohong
+  // Penonton mengirim vote Jujur/Bohong atau Setuju/Tidak Setuju
   socket.on(SOCKET_EVENTS.POLL_VOTE, (payload = {}, callback) => {
     const reply = typeof callback === 'function' ? callback : () => {};
     if (!actionLimiter.allow(`${socket.id}:poll`, 4, 3000)) {
@@ -244,7 +248,15 @@ export function registerGameEvents(io, socket) {
       return reply({ ok: false, error: 'Anda sudah memilih pada pertanyaan ini.' });
     }
 
-    if (payload.option === POLL_OPTIONS.HONEST) {
+    if (poll.mode === 'REJECT') {
+      if (payload.option === POLL_OPTIONS.AGREE) {
+        poll.honestCount += 1;
+      } else if (payload.option === POLL_OPTIONS.DISAGREE) {
+        poll.lieCount += 1;
+      } else {
+        return reply({ ok: false, error: 'Pilihan polling penolakan tidak valid.' });
+      }
+    } else if (payload.option === POLL_OPTIONS.HONEST) {
       poll.honestCount += 1;
     } else if (payload.option === POLL_OPTIONS.LIE) {
       poll.lieCount += 1;
@@ -258,6 +270,7 @@ export function registerGameEvents(io, socket) {
 
     const summary = {
       active: poll.active,
+      mode: poll.mode || 'ANSWER',
       honestCount: poll.honestCount,
       lieCount: poll.lieCount,
       totalVotes: poll.honestCount + poll.lieCount
@@ -293,8 +306,105 @@ export function registerGameEvents(io, socket) {
     if (![ANSWERS.YES, ANSWERS.NO, ANSWERS.SKIP, ANSWERS.REJECT].includes(answer)) {
       return reply({ ok: false, error: 'Pilihan jawaban tidak valid.' });
     }
+    if (answer === ANSWERS.REJECT && room.gameProgress.rejectBlocked) {
+      return reply({ ok: false, error: 'Penolakan sudah ditolak penonton. Pertanyaan wajib dijawab!' });
+    }
 
     roomManager.touchRoom(room);
+
+    // Jika Host memilih Tolak dan ada penonton, buka polling Setuju / Tidak Setuju selama 5 detik
+    if (answer === ANSWERS.REJECT && roomManager.getConnectedSpectatorCount(room) > 0) {
+      room.gameProgress.answerLocked = true;
+      room.gameProgress.poll = {
+        active: true,
+        mode: 'REJECT',
+        honestCount: 0,
+        lieCount: 0,
+        voters: new Set(),
+        voterIps: new Set()
+      };
+
+      io.to(room.roomCode).emit(SOCKET_EVENTS.CHARACTER_ANIMATION, {
+        targetId: 'HOST',
+        animation: 'shake'
+      });
+      io.to(room.roomCode).emit(SOCKET_EVENTS.ROOM_STATE, roomManager.serializeRoomState(room));
+
+      const turnAtReject = room.gameProgress.currentTurnIndex;
+      setTimeout(() => {
+        const latestRoom = roomManager.getRoom(room.roomCode);
+        if (
+          !latestRoom ||
+          latestRoom.state !== GAME_STATES.ANSWERING ||
+          latestRoom.gameProgress.currentTurnIndex !== turnAtReject ||
+          latestRoom.gameProgress.poll?.mode !== 'REJECT' ||
+          !latestRoom.gameProgress.poll?.active
+        ) {
+          return;
+        }
+
+        const agreeCount = latestRoom.gameProgress.poll.honestCount;
+        const disagreeCount = latestRoom.gameProgress.poll.lieCount;
+        latestRoom.gameProgress.poll.active = false;
+
+        if (disagreeCount > agreeCount) {
+          // Penonton tidak setuju -> Host tetap harus menjawab pertanyaan
+          latestRoom.gameProgress.poll.mode = 'ANSWER';
+          latestRoom.gameProgress.answerLocked = false;
+          latestRoom.gameProgress.rejectBlocked = true;
+
+          io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.CHARACTER_ANIMATION, {
+            targetId: 'HOST',
+            animation: 'nervous'
+          });
+          io.to(latestRoom.roomCode).emit(
+            SOCKET_EVENTS.ROOM_STATE,
+            roomManager.serializeRoomState(latestRoom)
+          );
+          return;
+        }
+
+        // Penolakan disetujui (Setuju >= Tidak Setuju) -> lanjut giliran berikutnya
+        const actPlayer = latestRoom.players[(latestRoom.gameProgress.activeSlot || 1) - 1];
+        latestRoom.gameProgress.lastAnswer = ANSWERS.REJECT;
+        latestRoom.gameProgress.questionHistory.push({
+          turnNumber: latestRoom.gameProgress.currentTurnIndex + 1,
+          playerName: actPlayer?.name || latestRoom.gameProgress.activePlayerId || '-',
+          question: latestRoom.gameProgress.currentQuestion || '-',
+          answer: ANSWERS.REJECT,
+          poll: { honestCount: 0, lieCount: 0, totalVotes: 0 }
+        });
+        latestRoom.gameProgress.completedTurns += 1;
+        latestRoom.gameProgress.currentQuestion = null;
+        latestRoom.gameProgress.pendingTurnAdvance = true;
+
+        io.to(latestRoom.roomCode).emit(SOCKET_EVENTS.ANSWER_RESULT, {
+          answer: ANSWERS.REJECT,
+          activePlayerId: latestRoom.gameProgress.activePlayerId,
+          skipCount: latestRoom.gameProgress.skipCount,
+          hostLost: false
+        });
+        io.to(latestRoom.roomCode).emit(
+          SOCKET_EVENTS.ROOM_STATE,
+          roomManager.serializeRoomState(latestRoom)
+        );
+
+        setTimeout(() => {
+          const nextRoom = roomManager.getRoom(latestRoom.roomCode);
+          if (
+            nextRoom &&
+            nextRoom.state === GAME_STATES.ANSWERING &&
+            nextRoom.gameProgress.pendingTurnAdvance &&
+            !nextRoom.pausedByHostDisconnect
+          ) {
+            startNextTurn(io, nextRoom);
+          }
+        }, 1600);
+      }, 5000);
+
+      return reply({ ok: true, rejectPollStarted: true });
+    }
+
     room.gameProgress.answerLocked = true;
     room.gameProgress.lastAnswer = answer;
 
@@ -302,6 +412,7 @@ export function registerGameEvents(io, socket) {
     const allowPoll = answer === ANSWERS.YES || answer === ANSWERS.NO;
     room.gameProgress.poll = {
       active: allowPoll,
+      mode: 'ANSWER',
       honestCount: 0,
       lieCount: 0,
       voters: new Set(),
