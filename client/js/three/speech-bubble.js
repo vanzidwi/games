@@ -80,9 +80,16 @@ export class SpeechBubbleOverlay {
 
   showHostAnswer(answer) {
     this.activeHostAnswer = answer;
-    const isYes = answer === 'YA';
-    this.hostBubbleEl.textContent = isYes ? '✔ YA!' : '✕ TIDAK!';
-    this.hostBubbleEl.className = `host-answer-bubble ${isYes ? 'is-yes' : 'is-no'} fade-in`;
+    if (answer === 'YA') {
+      this.hostBubbleEl.textContent = '✔ YA!';
+      this.hostBubbleEl.className = 'host-answer-bubble is-yes fade-in';
+    } else if (answer === 'TIDAK') {
+      this.hostBubbleEl.textContent = '✕ TIDAK!';
+      this.hostBubbleEl.className = 'host-answer-bubble is-no fade-in';
+    } else {
+      this.hostBubbleEl.textContent = '🚫 BUKAN YA/TIDAK!';
+      this.hostBubbleEl.className = 'host-answer-bubble is-reject fade-in';
+    }
   }
 
   hideHostAnswer() {
