@@ -22,7 +22,8 @@ export const ROLES = Object.freeze({
 export const ANSWERS = Object.freeze({
   YES: 'YA',
   NO: 'TIDAK',
-  SKIP: 'LEWATI'
+  SKIP: 'LEWATI',
+  REJECT: 'DITOLAK'
 });
 
 export const POLL_OPTIONS = Object.freeze({
