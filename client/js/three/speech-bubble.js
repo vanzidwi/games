@@ -33,6 +33,7 @@ export class SpeechBubbleOverlay {
     this.activeHostAnswer = null;
 
     this.nameplates = new Map();
+    this.playerNames = new Map();
     for (const char of this.characterManager.getAllCharacters()) {
       const el = document.createElement('div');
       el.className = 'char-nameplate hidden';
@@ -91,8 +92,12 @@ export class SpeechBubbleOverlay {
   }
 
   showQuestion(playerId, playerName, text) {
-    this.activeBubble = { playerId, playerName, text };
-    this.authorEl.textContent = playerName;
+    const resolvedName =
+      playerName && playerName !== playerId
+        ? playerName
+        : this.playerNames.get(playerId) || playerId;
+    this.activeBubble = { playerId, playerName: resolvedName, text };
+    this.authorEl.textContent = resolvedName;
     this.textEl.textContent = text;
     this.bubbleEl.classList.remove('hidden', 'fade-out');
     this.bubbleEl.classList.add('fade-in');
@@ -128,6 +133,9 @@ export class SpeechBubbleOverlay {
     }
 
     roomState.players.forEach((p) => {
+      if (!p.empty && p.name) {
+        this.playerNames.set(p.id, p.name);
+      }
       const el = this.nameplates.get(p.id);
       if (!el) return;
       if (p.empty) {
