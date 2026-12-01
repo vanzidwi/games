@@ -4,7 +4,7 @@ import { socketClient } from '../socket.js';
 import { settingsManager } from '../utils/settings.js';
 import { soundFX } from '../utils/sound.js';
 
-export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEntered }) {
+export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEntered, recordController }) {
   const cfg = settingsManager.get();
 
   container.innerHTML = `
@@ -16,6 +16,9 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
         </div>
 
         <div class="topbar-actions">
+          <button id="btn-record-mode" class="btn-topbar-icon" type="button" title="Mode Record Promo">
+            🎬
+          </button>
           <button id="btn-how-to-play" class="btn-topbar-icon" type="button" title="Cara Main">
             📖 Aturan
           </button>
@@ -153,6 +156,7 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
     btn.addEventListener('click', () => soundFX.click());
   };
 
+  const recordModeBtn = container.querySelector('#btn-record-mode');
   const settingsBtn = container.querySelector('#btn-settings');
   const howToBtn = container.querySelector('#btn-how-to-play');
   const quickMuteBtn = container.querySelector('#btn-quick-mute');
@@ -166,6 +170,7 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
   const okHowtoBtn = container.querySelector('#btn-ok-howto');
 
   [
+    recordModeBtn,
     settingsBtn,
     howToBtn,
     quickMuteBtn,
@@ -223,6 +228,7 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
     });
   }
 
+  recordModeBtn?.addEventListener('click', () => recordController?.open());
   settingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   saveSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
