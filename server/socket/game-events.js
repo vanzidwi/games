@@ -268,7 +268,7 @@ export function registerGameEvents(io, socket) {
     return reply({ ok: true, poll: summary });
   });
 
-  // Host mengirim jawaban (YA / TIDAK / LEWATI)
+  // Host mengirim jawaban (YA / TIDAK / LEWATI / TOLAK)
   socket.on(SOCKET_EVENTS.ANSWER_SUBMIT, (payload = {}, callback) => {
     const reply = typeof callback === 'function' ? callback : () => {};
     if (!actionLimiter.allow(`${socket.id}:answer`, 5, 2000)) {
@@ -290,7 +290,7 @@ export function registerGameEvents(io, socket) {
     }
 
     const answer = payload.answer;
-    if (![ANSWERS.YES, ANSWERS.NO, ANSWERS.SKIP].includes(answer)) {
+    if (![ANSWERS.YES, ANSWERS.NO, ANSWERS.SKIP, ANSWERS.REJECT].includes(answer)) {
       return reply({ ok: false, error: 'Pilihan jawaban tidak valid.' });
     }
 
@@ -323,7 +323,8 @@ export function registerGameEvents(io, socket) {
     const animMap = {
       [ANSWERS.YES]: 'nod',
       [ANSWERS.NO]: 'shake',
-      [ANSWERS.SKIP]: 'nervous'
+      [ANSWERS.SKIP]: 'nervous',
+      [ANSWERS.REJECT]: 'shake'
     };
 
     io.to(room.roomCode).emit(SOCKET_EVENTS.CHARACTER_ANIMATION, {
