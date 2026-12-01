@@ -170,3 +170,125 @@ body.obs-transparent {
 .creator-watermark a:hover {
   text-decoration: underline;
 }
+/* Mode Record / Promo Studio */
+body.record-clean-hud #ui-root,
+body.record-clean-hud .menu-3d-role-pill,
+body.record-clean-hud .menu-3d-choice-card {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease;
+}
+
+.record-panel {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: calc(100vw - 20px);
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.record-panel.is-hidden-clean {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+}
+
+.record-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.record-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fde047;
+  padding-right: 4px;
+}
+
+.record-seg,
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.rec-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.rec-btn:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.rec-btn:active {
+  transform: scale(0.95);
+}
+
+.rec-btn.is-active {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  border-color: transparent;
+  color: #fff;
+}
+
+.rec-btn-clean {
+  background: rgba(139, 92, 246, 0.35);
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+.rec-btn-capture {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.rec-btn-capture.is-recording {
+  background: #dc2626;
+  border-color: #fca5a5;
+  color: #fff;
+  animation: recPulse 1.2s infinite ease-in-out;
+}
+
+.rec-btn-close {
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.record-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes recPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
