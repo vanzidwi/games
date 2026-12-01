@@ -179,6 +179,9 @@ export function renderGameplay(container, { session, initialState, stage }) {
             <span>GAK BISA JAWAB</span>
           </button>
         </div>
+        <button id="btn-ans-reject" class="btn-reject-question" type="button" ${canAnswer ? '' : 'disabled'}>
+          🚫 Tolak Pertanyaan (Bukan Ya / Tidak)
+        </button>
       </div>
     `;
 
@@ -191,6 +194,7 @@ export function renderGameplay(container, { session, initialState, stage }) {
     bottomArea.querySelector('#btn-ans-yes')?.addEventListener('click', () => lockAndSend(ANSWERS.YES));
     bottomArea.querySelector('#btn-ans-no')?.addEventListener('click', () => lockAndSend(ANSWERS.NO));
     bottomArea.querySelector('#btn-ans-skip')?.addEventListener('click', () => lockAndSend(ANSWERS.SKIP));
+    bottomArea.querySelector('#btn-ans-reject')?.addEventListener('click', () => lockAndSend(ANSWERS.REJECT));
   };
 
   const renderSpectatorControls = (state) => {
