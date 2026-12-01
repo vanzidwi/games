@@ -28,7 +28,9 @@ export const ANSWERS = Object.freeze({
 
 export const POLL_OPTIONS = Object.freeze({
   HONEST: 'JUJUR',
-  LIE: 'BOHONG'
+  LIE: 'BOHONG',
+  AGREE: 'SETUJU',
+  DISAGREE: 'TIDAK_SETUJU'
 });
 
 export const GAME_CONFIG = Object.freeze({
