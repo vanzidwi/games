@@ -85,8 +85,8 @@ export const AVATAR_ACCESSORIES = Object.freeze([
   { id: 'horns', label: 'Tanduk' }
 ]);
 // Ubah ke false sebelum publish untuk menonaktifkan tombol Mode Test Bot
-export const ENABLE_TEST_BOTS = false;
+export const ENABLE_TEST_BOTS = true;
 // Ubah ke false sebelum publish untuk menonaktifkan tombol Mode Record
-export const ENABLE_RECORD_MODE = false;
+export const ENABLE_RECORD_MODE = true;
 
 export const REACTION_EMOJIS = Object.freeze(['😂', '🔥', '😱', '🤥', '👏']);
