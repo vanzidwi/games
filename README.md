@@ -6,15 +6,13 @@ Game pesta (*party game*) multiplayer 3D berbasis browser menggunakan **Three.js
 
 ## Aturan & Alur Permainan
 
-- **Peserta**: 1 **Host** (duduk di Singgasana Raja di tengah studio) dan 5 **Player** (duduk melingkar), ditambah **Penonton** (*Spectator*) untuk ikut melakukan *live polling*.
+- **Peserta**: 1 **Host** (duduk di Singgasana Raja di tengah studio) dan 5 **Player** (duduk melingkar), ditambah **Penonton** (*Spectator*) untuk melakukan *live polling* dan mengirim reaksi emoji melayang (`😊`).
 - **2 Ronde · 10 Pertanyaan**: Setiap Player mendapat 2 kali giliran mengajukan pertanyaan tertutup (Ya/Tidak) dengan batas waktu **60 detik** per giliran.
-- **3 Pilihan Host**: Host hanya bisa menjawab **`YA`**, **`TIDAK`**, atau **`GAK BISA JAWAB`** (maksimal **2×**).
-- **Polling Penonton (5 Detik)**: Tepat setelah Host menjawab `YA` atau `TIDAK`, Penonton memiliki waktu 5 detik untuk memilih apakah jawaban Host **`Jujur`** atau **`Bohong`**.
-- **Syarat Menang & Kalah**:
-  - Jika Host memakai **`GAK BISA JAWAB` ke-2**, Host langsung kalah dan harus memutar **Roda Hukuman** (2–12 pilihan hukuman yang diatur di Lobby).
-  - Jika selesai 10 pertanyaan dengan `< 2` kali `GAK BISA JAWAB`:
-    - **Ada polling penonton**: **Jujur ≥ Bohong** → **Host Menang**; **Bohong > Jujur** → **Host Kalah** dan memutar **Roda Hukuman**.
-    - **Tanpa polling penonton**: kemenangan ditentukan dari jumlah `GAK BISA JAWAB < 2` → **Host Menang**.
+- **Pilihan Host & Tolak Pertanyaan**: Host menjawab **`YA`**, **`TIDAK`**, atau **`GAK BISA JAWAB`** (maksimal **2×**). Jika pertanyaan tidak bisa dijawab Ya/Tidak, Host dapat menekan **`Tolak Pertanyaan`** tanpa mengurangi jatah *skip*.
+- **Polling Penonton (5 Detik)**:
+  - Setelah Host menjawab `YA` atau `TIDAK`, Penonton menilai apakah jawaban Host **`Jujur`** atau **`Bohong`**.
+  - Jika Host menekan **`Tolak Pertanyaan`** saat ada Penonton, Penonton voting **`Setuju`** atau **`Tidak Setuju`**. Jika lebih banyak **`Tidak Setuju`**, Host tetap wajib menjawab pertanyaan tersebut (jika tidak ada Penonton, penolakan langsung disetujui).
+
 
 ## Fitur Utama
 
