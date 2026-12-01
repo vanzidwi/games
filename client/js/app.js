@@ -290,6 +290,7 @@ function initApp() {
           navigate('lobby', { initialState: res.state });
         } else if (st === GAME_STATES.ASKING || st === GAME_STATES.ANSWERING) {
           navigate('gameplay', { initialState: res.state });
+          stage.speechOverlay.syncNameplates(res.state, false);
           if (res.state.gameProgress?.currentQuestion) {
             stage.speechOverlay.showQuestion(
               res.state.gameProgress.activePlayerId,
