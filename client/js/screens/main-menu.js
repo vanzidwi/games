@@ -1,4 +1,4 @@
-import { ENABLE_TEST_BOTS, GRAPHICS_QUALITY } from '@shared/constants.js';
+import { ENABLE_RECORD_MODE, ENABLE_TEST_BOTS, GRAPHICS_QUALITY } from '@shared/constants.js';
 import { SOCKET_EVENTS } from '@shared/event-names.js';
 import { socketClient } from '../socket.js';
 import { settingsManager } from '../utils/settings.js';
@@ -16,9 +16,11 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
         </div>
 
         <div class="topbar-actions">
-          <button id="btn-record-mode" class="btn-topbar-icon" type="button" title="Mode Record Promo">
-            🎬
-          </button>
+          ${
+            ENABLE_RECORD_MODE
+              ? `<button id="btn-record-mode" class="btn-topbar-icon" type="button" title="Mode Record Promo">🎬</button>`
+              : ''
+          }
           <button id="btn-how-to-play" class="btn-topbar-icon" type="button" title="Cara Main">
             📖 Aturan
           </button>
@@ -152,6 +154,7 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
   socket?.on('connect_error', onConnectError);
 
   const bindBtnSound = (btn) => {
+    if (!btn) return;
     btn.addEventListener('mouseenter', () => soundFX.hover());
     btn.addEventListener('click', () => soundFX.click());
   };
