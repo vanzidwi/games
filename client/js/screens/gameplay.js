@@ -19,6 +19,7 @@ export function renderGameplay(container, { session, initialState, stage }) {
   let latestState = initialState;
   let votedTurnNumber = null;
   let cameraMenuOpen = false;
+  let reactionMenuOpen = false;
 
   container.innerHTML = `
     <div class="gameplay-hud">
@@ -59,10 +60,15 @@ export function renderGameplay(container, { session, initialState, stage }) {
         </div>
       </div>
 
-      <div id="gp-reaction-dock" class="reaction-dock hidden">
-        ${REACTION_EMOJIS.map(
-          (em) => `<button class="btn-reaction" data-reaction="${em}" type="button">${em}</button>`
-        ).join('')}
+      <div id="gp-reaction-dock" class="reaction-wrap hidden">
+        <div id="gp-reaction-list" class="reaction-dock hidden">
+          ${REACTION_EMOJIS.map(
+            (em) => `<button class="btn-reaction" data-reaction="${em}" type="button">${em}</button>`
+          ).join('')}
+        </div>
+        <button id="btn-toggle-reactions" class="btn-reaction-toggle" type="button" title="Kirim Reaksi">
+          😊
+        </button>
       </div>
 
       <div id="host-pause-overlay" class="pause-overlay hidden">
@@ -98,8 +104,18 @@ export function renderGameplay(container, { session, initialState, stage }) {
   const pauseOverlay = container.querySelector('#host-pause-overlay');
   const pauseCountdownEl = container.querySelector('#pause-countdown');
   const reactionDock = container.querySelector('#gp-reaction-dock');
+  const reactionList = container.querySelector('#gp-reaction-list');
+  const reactionToggleBtn = container.querySelector('#btn-toggle-reactions');
 
-  reactionDock.querySelectorAll('[data-reaction]').forEach((btn) => {
+  reactionToggleBtn.addEventListener('click', () => {
+    soundFX.click();
+    reactionMenuOpen = !reactionMenuOpen;
+    reactionList.classList.toggle('hidden', !reactionMenuOpen);
+    reactionToggleBtn.classList.toggle('active', reactionMenuOpen);
+    reactionToggleBtn.textContent = reactionMenuOpen ? '✕' : '😊';
+  });
+
+  reactionList.querySelectorAll('[data-reaction]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const emoji = btn.dataset.reaction;
       socketClient.emitAsync(SOCKET_EVENTS.REACTION_SEND, { emoji });
