@@ -141,41 +141,75 @@
   backdrop-filter: blur(10px);
 }
 
-/* Live Polling Penonton */
+/* Live Polling Penonton (di Atas) */
 .gp-poll-bar {
   width: 100%;
-  max-width: 300px;
+  max-width: 330px;
+  margin: 4px auto 0;
   background: rgba(15, 23, 42, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  padding: 6px 10px;
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 9px 13px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.poll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.poll-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fde047;
+  text-transform: uppercase;
+}
+
+.poll-total {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.poll-track {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.poll-fill.honest {
+  background: linear-gradient(90deg, #34d399, #10b981);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+  transition: width 0.28s ease;
+}
+
+.poll-fill.lie {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+  transition: width 0.28s ease;
 }
 
 .poll-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7rem;
-  font-weight: 700;
-  margin-bottom: 4px;
+  margin-top: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
 }
 
-.poll-track {
-  display: flex;
-  height: 5px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.12);
+.poll-pct.honest {
+  color: #34d399;
 }
 
-.poll-fill.honest {
-  background: #10b981;
-  transition: width 0.25s ease;
-}
-
-.poll-fill.lie {
-  background: #ef4444;
-  transition: width 0.25s ease;
+.poll-pct.lie {
+  color: #f87171;
 }
 
 .gp-bottom-area {
@@ -359,19 +393,23 @@
 
 /* Tombol Polling Penonton */
 .spectator-poll-box {
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  max-width: 360px;
+  margin: 0 auto;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 20px;
-  padding: 10px 12px;
+  padding: 9px 10px;
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .sp-title {
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #e2e8f0;
-  margin-bottom: 8px;
+  color: #cbd5e1;
+  margin-bottom: 7px;
 }
 
 .spectator-vote-row {
@@ -381,27 +419,49 @@
 }
 
 .btn-vote {
-  padding: 11px;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
   border-radius: 14px;
-  font-size: 0.9rem;
-  font-weight: 900;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   color: #ffffff;
   cursor: pointer;
-  transition: transform 0.1s ease, opacity 0.15s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-vote:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn-vote:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .btn-vote:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .btn-vote-honest {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.95));
+  border: 1px solid rgba(110, 231, 183, 0.4);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .btn-vote-lie {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 0.95));
+  border: 1px solid rgba(252, 165, 165, 0.4);
+  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.vote-icon {
+  font-size: 0.92rem;
+  line-height: 1;
 }
 
 .status-pill-bar {
@@ -585,25 +645,32 @@
 
 /* Tombol Reaksi Penonton & Emoji Melayang */
 .reaction-dock {
+  position: fixed;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
   pointer-events: auto;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 6px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(12px);
-  align-self: center;
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .btn-reaction {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(30, 41, 59, 0.75);
-  font-size: 1.25rem;
+  background: rgba(30, 41, 59, 0.78);
+  font-size: 1.15rem;
   line-height: 1;
   display: flex;
   align-items: center;
