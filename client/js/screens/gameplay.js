@@ -17,7 +17,7 @@ export function renderGameplay(container, { session, initialState, stage }) {
   const isSpectatorRole = session.role === ROLES.SPECTATOR;
   let timerInterval = null;
   let latestState = initialState;
-  let votedTurnNumber = null;
+  let votedPollKey = null;
   let cameraMenuOpen = false;
   let reactionMenuOpen = false;
 
@@ -46,9 +46,10 @@ export function renderGameplay(container, { session, initialState, stage }) {
 
         <div id="gp-poll-bar" class="gp-poll-bar hidden">
           <div class="poll-header">
-            <span class="poll-title">📊 Poling Penonton</span>
+            <span id="poll-title" class="poll-title">📊 Poling Penonton</span>
             <span id="poll-total-label" class="poll-total">0 suara</span>
           </div>
+          <p id="poll-desc" class="poll-desc hidden"></p>
           <div class="poll-track">
             <div id="poll-fill-honest" class="poll-fill honest" style="width: 50%"></div>
             <div id="poll-fill-lie" class="poll-fill lie" style="width: 50%"></div>
@@ -95,6 +96,8 @@ export function renderGameplay(container, { session, initialState, stage }) {
   const camDrawer = container.querySelector('#gp-camera-drawer');
   const turnBannerEl = container.querySelector('#gp-turn-banner');
   const pollBarEl = container.querySelector('#gp-poll-bar');
+  const pollTitleEl = container.querySelector('#poll-title');
+  const pollDescEl = container.querySelector('#poll-desc');
   const pollHonestLabel = container.querySelector('#poll-honest-label');
   const pollLieLabel = container.querySelector('#poll-lie-label');
   const pollTotalLabel = container.querySelector('#poll-total-label');
@@ -143,26 +146,45 @@ export function renderGameplay(container, { session, initialState, stage }) {
     stage.resetCamera();
   });
 
-  const renderPollBar = (poll) => {
+  const renderPollBar = (state) => {
+    const poll = state.gameProgress?.poll;
+    const isRejectPoll = poll?.mode === 'REJECT';
     const total = poll?.totalVotes || 0;
-    const shouldShow = poll && poll.active && (total > 0 || isSpectatorRole);
+    const shouldShow = poll && poll.active && (isRejectPoll || total > 0 || isSpectatorRole);
     if (!shouldShow) {
       pollBarEl.classList.add('hidden');
       return;
     }
     pollBarEl.classList.remove('hidden');
-    const honestPct = total ? Math.round((poll.honestCount / total) * 100) : 50;
-    const liePct = total ? 100 - honestPct : 50;
+    const firstPct = total ? Math.round((poll.honestCount / total) * 100) : 50;
+    const secondPct = total ? 100 - firstPct : 50;
 
-    pollHonestLabel.textContent = `Jujur ${total ? `${honestPct}%` : '0%'}`;
-    pollLieLabel.textContent = `Bohong ${total ? `${liePct}%` : '0%'}`;
+    if (isRejectPoll) {
+      pollTitleEl.textContent = '🚫 Poling Penolakan';
+      pollDescEl.textContent = `${state.host?.name || 'Host'} menolak pertanyaan karena pertanyaan tidak bisa dijawab dengan YA maupun TIDAK.`;
+      pollDescEl.classList.remove('hidden');
+      pollHonestLabel.textContent = `Setuju ${total ? `${firstPct}%` : '0%'}`;
+      pollLieLabel.textContent = `Tidak Setuju ${total ? `${secondPct}%` : '0%'}`;
+    } else {
+      pollTitleEl.textContent = '📊 Poling Penonton';
+      pollDescEl.classList.add('hidden');
+      pollHonestLabel.textContent = `Jujur ${total ? `${firstPct}%` : '0%'}`;
+      pollLieLabel.textContent = `Bohong ${total ? `${secondPct}%` : '0%'}`;
+    }
+
     pollTotalLabel.textContent = `${total} suara`;
-    pollFillHonest.style.width = `${honestPct}%`;
-    pollFillLie.style.width = `${liePct}%`;
+    pollFillHonest.style.width = `${firstPct}%`;
+    pollFillLie.style.width = `${secondPct}%`;
   };
 
   const renderHostControls = (state) => {
-    const canAnswer = state.state === GAME_STATES.ANSWERING && !state.pausedByHostDisconnect;
+    const gp = state.gameProgress;
+    const isRejectPollActive = gp.poll?.active && gp.poll?.mode === 'REJECT';
+    const canAnswer =
+      state.state === GAME_STATES.ANSWERING &&
+      !state.pausedByHostDisconnect &&
+      !isRejectPollActive;
+    const canReject = canAnswer && !gp.rejectBlocked;
 
     bottomArea.innerHTML = `
       <div class="host-answer-dock">
@@ -179,8 +201,14 @@ export function renderGameplay(container, { session, initialState, stage }) {
             <span>GAK BISA JAWAB</span>
           </button>
         </div>
-        <button id="btn-ans-reject" class="btn-reject-question" type="button" ${canAnswer ? '' : 'disabled'}>
-          🚫 Tolak Pertanyaan (Bukan Ya / Tidak)
+        <button id="btn-ans-reject" class="btn-reject-question" type="button" ${canReject ? '' : 'disabled'}>
+          ${
+            isRejectPollActive
+              ? '⏳ Menunggu hasil poling penolakan penonton...'
+              : gp.rejectBlocked
+                ? '🚫 Penolakan Ditolak Penonton — Wajib Dijawab'
+                : '🚫 Tolak Pertanyaan (Bukan Ya / Tidak)'
+          }
         </button>
       </div>
     `;
@@ -200,20 +228,36 @@ export function renderGameplay(container, { session, initialState, stage }) {
   const renderSpectatorControls = (state) => {
     const gp = state.gameProgress;
     const poll = gp.poll;
-    const alreadyVoted = votedTurnNumber === gp.turnNumber;
+    const pollMode = poll?.mode || 'ANSWER';
+    const pollKey = `${gp.turnNumber}:${pollMode}`;
+    const alreadyVoted = votedPollKey === pollKey;
 
     if (state.state === GAME_STATES.ANSWERING && poll?.active) {
+      const isRejectPoll = pollMode === 'REJECT';
+      const titleText = isRejectPoll
+        ? alreadyVoted
+          ? '✔ Suara tercatat · Menunggu hasil poling...'
+          : `${escapeHtml(state.host?.name || 'Host')} menolak pertanyaan karena tidak bisa dijawab YA / TIDAK:`
+        : alreadyVoted
+          ? '✔ Suara tercatat · Menunggu Host...'
+          : 'Menurutmu, Host akan:';
+
+      const firstLabel = isRejectPoll ? 'Setuju' : 'Jujur';
+      const secondLabel = isRejectPoll ? 'Tidak Setuju' : 'Bohong';
+      const firstOption = isRejectPoll ? POLL_OPTIONS.AGREE : POLL_OPTIONS.HONEST;
+      const secondOption = isRejectPoll ? POLL_OPTIONS.DISAGREE : POLL_OPTIONS.LIE;
+
       bottomArea.innerHTML = `
         <div class="spectator-poll-box">
-          <div class="sp-title">${alreadyVoted ? '✔ Suara tercatat · Menunggu Host...' : 'Menurutmu, Host akan:'}</div>
+          <div class="sp-title">${titleText}</div>
           <div class="spectator-vote-row">
             <button id="btn-vote-honest" class="btn-vote btn-vote-honest" type="button" ${alreadyVoted ? 'disabled' : ''}>
               <span class="vote-icon">✔</span>
-              <span>Jujur</span>
+              <span>${firstLabel}</span>
             </button>
             <button id="btn-vote-lie" class="btn-vote btn-vote-lie" type="button" ${alreadyVoted ? 'disabled' : ''}>
               <span class="vote-icon">✕</span>
-              <span>Bohong</span>
+              <span>${secondLabel}</span>
             </button>
           </div>
         </div>
@@ -224,16 +268,16 @@ export function renderGameplay(container, { session, initialState, stage }) {
         soundFX.click();
         const res = await socketClient.emitAsync(SOCKET_EVENTS.POLL_VOTE, { option });
         if (res.ok) {
-          votedTurnNumber = gp.turnNumber;
+          votedPollKey = pollKey;
           renderSpectatorControls(latestState);
         }
       };
 
       bottomArea.querySelector('#btn-vote-honest')?.addEventListener('click', () =>
-        sendVote(POLL_OPTIONS.HONEST)
+        sendVote(firstOption)
       );
       bottomArea.querySelector('#btn-vote-lie')?.addEventListener('click', () =>
-        sendVote(POLL_OPTIONS.LIE)
+        sendVote(secondOption)
       );
       return;
     }
@@ -400,7 +444,7 @@ export function renderGameplay(container, { session, initialState, stage }) {
         ? `${activeName} → ${state.host.name}`
         : `Giliran ${activeName} bertanya...`;
 
-    renderPollBar(gp.poll);
+    renderPollBar(state);
 
     if (state.pausedByHostDisconnect) {
       pauseOverlay.classList.remove('hidden');
