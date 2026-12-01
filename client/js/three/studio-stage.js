@@ -95,6 +95,12 @@ export class StudioStage {
     this.animController.setMainMenuMode(enabled);
   }
 
+  setCinematicMode(mode) {
+    if (this.cameraControls) {
+      this.cameraControls.setCinematicMode(mode);
+    }
+  }
+
   setCameraPreset(preset) {
     if (this.cameraControls) {
       this.cameraControls.setPreset(preset);
