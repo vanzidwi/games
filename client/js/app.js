@@ -10,6 +10,7 @@ import { renderResultScreen } from './screens/result-screen.js';
 import { socketClient } from './socket.js';
 import { StudioStage } from './three/studio-stage.js';
 import { spawnFloatingReaction } from './utils/floating-reactions.js';
+import { createRecordModeController } from './utils/record-mode.js';
 import { soundFX } from './utils/sound.js';
 
 function checkWebGLSupport() {
@@ -56,6 +57,7 @@ function initApp() {
     return;
   }
 
+  const recordController = createRecordModeController(stage);
   const socket = socketClient.connect();
   let currentSession = null;
   let currentScreenName = 'main-menu';
@@ -87,6 +89,7 @@ function initApp() {
         onNavigate: navigate,
         socket,
         stage,
+        recordController,
         onRoomEntered: (res) => {
           currentSession = {
             roomCode: res.roomCode,
