@@ -70,12 +70,12 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
             <h2>Cara Bermain</h2>
             <button id="btn-close-howto" class="btn-icon" type="button" aria-label="Tutup">✕</button>
           </div>
-          <ul class="howto-list">
-            <li><strong>1 Host, 5 Player &amp; Penonton:</strong> Host di singgasana tengah, 5 Player di sekeliling arena, plus Penonton untuk polling.</li>
-            <li><strong>2 Ronde (10 Giliran):</strong> Tiap Player punya 2 kesempatan bertanya (maks. 60 detik) dengan pertanyaan YA/TIDAK.</li>
-            <li><strong>3 Pilihan Host:</strong> Host menjawab <strong>YA</strong>, <strong>TIDAK</strong>, atau <strong>GAK BISA JAWAB</strong>.</li>
-            <li><strong>Polling Penonton (5 Detik):</strong> Setelah Host menjawab YA/TIDAK, Penonton menilai apakah Host <strong>Jujur</strong> atau <strong>Bohong</strong>.</li>
-            <li><strong>Menang &amp; Kalah:</strong> Pakai <strong>GAK BISA JAWAB 2×</strong> = langsung kalah. Selesai 10 giliran: <strong>Jujur ≥ Bohong</strong> Host menang, <strong>Bohong &gt; Jujur</strong> Host kalah &amp; memutar <strong>Roda Hukuman</strong> (tanpa polling, cukup GAK BISA JAWAB &lt; 2×).</li>
+            <ul class="howto-list">
+            <li><strong>1 Host, 5 Player &amp; Penonton:</strong> Host di singgasana tengah, 5 Player di sekeliling arena, plus Penonton untuk poling &amp; reaksi emoji (😊).</li>
+            <li><strong>2 Ronde (10 Giliran):</strong> Tiap Player punya 2 kesempatan bertanya (maks. 60 detik) dengan pertanyaan tertutup <strong>YA / TIDAK</strong>.</li>
+            <li><strong>Pilihan Host &amp; Tolak Pertanyaan:</strong> Host menjawab <strong>YA</strong>, <strong>TIDAK</strong>, atau <strong>GAK BISA JAWAB</strong>. Jika pertanyaan bukan Ya/Tidak, Host bisa klik <strong>Tolak Pertanyaan</strong> tanpa mengurangi jatah skip.</li>
+            <li><strong>Poling Penonton (5 Detik):</strong> Setelah Host menjawab YA/TIDAK, Penonton menilai <strong>Jujur</strong> atau <strong>Bohong</strong>. Jika Host menolak pertanyaan saat ada Penonton, Penonton vote <strong>Setuju</strong> / <strong>Tidak Setuju</strong>—jika lebih banyak <strong>Tidak Setuju</strong>, Host tetap wajib menjawab (tanpa Penonton, penolakan langsung disetujui).</li>
+            <li><strong>Menang &amp; Kalah:</strong> Pakai <strong>GAK BISA JAWAB 2×</strong> = langsung kalah. Selesai 10 giliran: <strong>Jujur ≥ Bohong</strong> Host menang, <strong>Bohong &gt; Jujur</strong> Host kalah &amp; memutar <strong>Roda Hukuman</strong> (tanpa poling, cukup GAK BISA JAWAB &lt; 2×).</li>
           </ul>
           <button id="btn-ok-howto" class="btn-menu btn-gold" type="button">Siap Main!</button>
         </div>
