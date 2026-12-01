@@ -240,7 +240,7 @@ function initApp() {
     else soundFX.answerSkip();
 
     stage.speechOverlay.hideQuestion();
-    if (answer === ANSWERS.YES || answer === ANSWERS.NO) {
+    if (answer === ANSWERS.YES || answer === ANSWERS.NO || answer === ANSWERS.REJECT) {
       stage.speechOverlay.showHostAnswer(answer);
     }
   });
