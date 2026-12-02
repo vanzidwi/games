@@ -27,7 +27,6 @@ export function renderIntroScreen(container, { onEnter }) {
       </header>
 
       <div class="intro-center-stage">
-        <div class="intro-kicker">INTEROGASI STREAMER &amp; VIEWER</div>
         <h1 class="intro-title">
           <span class="intro-word-top">TANYA</span>
           <span class="intro-word-bot">JAWAB!</span>
