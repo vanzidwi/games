@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /**
  * Mengatur animasi prosedural karakter (kompatibel dengan model GLB maupun fallback):
- * idle breathing, blinking, ask, nod (YA), shake (TIDAK), nervous (LEWATI), defeat.
+ * idle breathing & weight shift, blinking, ask (lean-in + siku), nod (YA), shake (TIDAK), nervous (LEWATI), celebrate, defeat.
  */
 export class CharacterAnimationController {
   constructor(characterManager) {
@@ -20,11 +20,13 @@ export class CharacterAnimationController {
 
   clearAll() {
     for (const char of this.characterManager.getAllCharacters()) {
-      const { torso, head, leftArm, rightArm } = char.bones;
+      const { torso, head, leftArm, rightArm, leftForearm, rightForearm } = char.bones;
       this.applyAdditiveEuler(torso, 0, 0, 0);
       this.applyAdditiveEuler(head, 0, 0, 0);
       this.applyAdditiveEuler(leftArm, 0, 0, 0);
       this.applyAdditiveEuler(rightArm, 0, 0, 0);
+      this.applyAdditiveEuler(leftForearm, 0, 0, 0);
+      this.applyAdditiveEuler(rightForearm, 0, 0, 0);
     }
     this.activeAnimations.clear();
   }
@@ -59,7 +61,7 @@ export class CharacterAnimationController {
     for (const char of this.characterManager.getAllCharacters()) {
       if (!char.visible) continue;
 
-      const { torso, head, leftArm, rightArm } = char.bones;
+      const { torso, head, leftArm, rightArm, leftForearm, rightForearm } = char.bones;
       const offset = char.slotIndex * 0.85;
 
       // Idle breathing
@@ -79,31 +81,43 @@ export class CharacterAnimationController {
       }
 
       const anim = this.activeAnimations.get(char.id);
+      if (!anim && !this.isMainMenu) {
+        // Pose idle santai & tidak kaku saat duduk di studio
+        const idlePhase = elapsedTotal + offset;
+        this.applyAdditiveEuler(torso, Math.sin(idlePhase * 1.2) * 0.025, 0, Math.sin(idlePhase * 0.85) * 0.03);
+        this.applyAdditiveEuler(head, Math.sin(idlePhase * 1.1) * 0.035, Math.sin(idlePhase * 0.6) * 0.05, 0);
+        this.applyAdditiveEuler(leftForearm, Math.sin(idlePhase * 1.4) * 0.05, 0, 0);
+        this.applyAdditiveEuler(rightForearm, Math.cos(idlePhase * 1.4) * 0.05, 0, 0);
+      }
+
       if (!anim && this.isMainMenu) {
         if (char.id === 'HOST') {
-          this.applyAdditiveEuler(head, Math.sin(elapsedTotal * 1.8) * 0.08, Math.sin(elapsedTotal * 0.9) * 0.18, 0);
-          this.applyAdditiveEuler(rightArm, -Math.PI * 0.65, 0, Math.sin(elapsedTotal * 3.8) * 0.22);
+          this.applyAdditiveEuler(torso, 0.04, 0, Math.sin(elapsedTotal * 1.2) * 0.03);
+          this.applyAdditiveEuler(head, Math.sin(elapsedTotal * 1.8) * 0.07, Math.sin(elapsedTotal * 0.9) * 0.16, 0);
+          this.applyAdditiveEuler(rightArm, -Math.PI * 0.52, 0, Math.sin(elapsedTotal * 3.8) * 0.16);
+          this.applyAdditiveEuler(rightForearm, -0.45, 0, Math.sin(elapsedTotal * 4.2) * 0.24);
           this.applyAdditiveEuler(leftArm, 0, 0, Math.sin(elapsedTotal * 1.6) * 0.05);
         } else {
           const phase = elapsedTotal + offset * 1.3;
-          this.applyAdditiveEuler(torso, 0, 0, Math.sin(phase * 1.4) * 0.04);
+          this.applyAdditiveEuler(torso, 0.03, 0, Math.sin(phase * 1.4) * 0.045);
           this.applyAdditiveEuler(head, Math.sin(phase * 1.9) * 0.07, Math.sin(phase * 1.1) * 0.16, 0);
           const waveGate = Math.max(0, Math.sin(phase * 0.75));
-          this.applyAdditiveEuler(
-            rightArm,
-            -waveGate * Math.PI * 0.52,
-            0,
-            waveGate * Math.sin(phase * 4.2) * 0.18
-          );
+          this.applyAdditiveEuler(rightArm, -waveGate * Math.PI * 0.45, 0, waveGate * 0.15);
+          this.applyAdditiveEuler(rightForearm, -waveGate * 0.5, 0, waveGate * Math.sin(phase * 4.4) * 0.22);
         }
       }
+
       if (anim) {
         anim.elapsed += dt;
         const t = anim.elapsed;
 
         if (anim.type === 'ask') {
+          // Condong ke depan ke arah mic sambil mengangkat tangan dengan siku menekuk
+          this.applyAdditiveEuler(torso, 0.16, 0, Math.sin(t * 3.2) * 0.03);
+          this.applyAdditiveEuler(head, -0.08, 0, Math.sin(t * 4) * 0.05);
           if (rightArm) {
-            this.applyAdditiveEuler(rightArm, -Math.PI * 0.55 + Math.sin(t * 6) * 0.12, 0, 0);
+            this.applyAdditiveEuler(rightArm, -Math.PI * 0.42 + Math.sin(t * 5) * 0.1, 0, 0.12);
+            this.applyAdditiveEuler(rightForearm, -0.55 + Math.sin(t * 6) * 0.12, 0, 0);
           } else if (torso) {
             torso.position.y += Math.abs(Math.sin(t * 6)) * 0.08;
           }
@@ -120,6 +134,8 @@ export class CharacterAnimationController {
           }
           this.applyAdditiveEuler(leftArm, -Math.PI * 0.78, 0, Math.sin(t * 10) * 0.25);
           this.applyAdditiveEuler(rightArm, -Math.PI * 0.78, 0, -Math.sin(t * 10) * 0.25);
+          this.applyAdditiveEuler(leftForearm, -0.35, 0, 0);
+          this.applyAdditiveEuler(rightForearm, -0.35, 0, 0);
           this.applyAdditiveEuler(head, Math.sin(t * 7.5) * 0.14, Math.sin(t * 3.5) * 0.18, 0);
         } else if (anim.type === 'defeat') {
           this.applyAdditiveEuler(torso, 0.26 + Math.sin(t * 2.2) * 0.03, 0, 0);
@@ -132,6 +148,8 @@ export class CharacterAnimationController {
           this.applyAdditiveEuler(torso, 0, 0, 0);
           this.applyAdditiveEuler(leftArm, 0, 0, 0);
           this.applyAdditiveEuler(rightArm, 0, 0, 0);
+          this.applyAdditiveEuler(leftForearm, 0, 0, 0);
+          this.applyAdditiveEuler(rightForearm, 0, 0, 0);
           this.activeAnimations.delete(char.id);
         }
       }
