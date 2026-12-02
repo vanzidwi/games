@@ -2,6 +2,7 @@ import { ANSWERS, CAMERA_PRESETS, GAME_STATES, ROLES } from '@shared/constants.j
 import { SOCKET_EVENTS } from '@shared/event-names.js';
 import { renderCreateRoom } from './screens/create-room.js';
 import { renderGameplay } from './screens/gameplay.js';
+import { renderIntroScreen } from './screens/intro.js';
 import { renderJoinRoom } from './screens/join-room.js';
 import { renderLobby } from './screens/lobby.js';
 import { renderMainMenu } from './screens/main-menu.js';
@@ -80,6 +81,23 @@ function initApp() {
   const navigate = (screenName, extra = {}) => {
     clearScreen();
     currentScreenName = screenName;
+
+    if (screenName === 'intro') {
+      stage.characterManager.showAllPreview();
+      stage.speechOverlay.syncNameplates(null);
+      stage.speechOverlay.hideQuestion();
+      stage.speechOverlay.hideHostAnswer();
+      stage.hostLookController.setTargetPlayer(null);
+      stage.setCrisisMode(false);
+      soundFX.setBgmCrisis(false);
+      stage.animController.clearAll();
+      stage.setCameraPreset(CAMERA_PRESETS.MENU);
+      stage.setMenuMode(true);
+      activeScreenController = renderIntroScreen(uiRoot, {
+        onEnter: () => navigate('main-menu')
+      });
+      return;
+    }
 
     if (screenName === 'main-menu') {
       stage.characterManager.showAllPreview();
@@ -184,8 +202,8 @@ function initApp() {
     }
   };
 
-  // Tampilkan Main Menu segera tanpa menunggu event connect socket
-  navigate('main-menu');
+  // Tampilkan layar Intro Live Studio saat pertama membuka game
+  navigate('intro');
 
   // Sinkronisasi state real-time dari server
   socket.on(SOCKET_EVENTS.ROOM_STATE, (state) => {
@@ -312,7 +330,9 @@ function initApp() {
         return;
       }
       socketClient.clearSession();
-      const wasInRoom = Boolean(currentSession || currentScreenName !== 'main-menu');
+      const wasInRoom = Boolean(
+        currentSession || (currentScreenName !== 'intro' && currentScreenName !== 'main-menu')
+      );
       currentSession = null;
       stage.speechOverlay.hideQuestion();
       stage.speechOverlay.hideHostAnswer();
