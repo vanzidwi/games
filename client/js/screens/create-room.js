@@ -5,14 +5,14 @@ import { soundFX } from '../utils/sound.js';
 
 export function renderCreateRoom(container, { onNavigate, onRoomEntered }) {
   container.innerHTML = `
-    <div class="menu-overlay menu-minimal">
+    <div class="menu-overlay menu-minimal studio-screen-scrim">
       <header class="menu-topbar">
         <button id="btn-back" class="btn-topbar-icon" type="button">← Kembali</button>
         <div class="conn-pill is-online"><span>👑 Mode Host</span></div>
       </header>
 
       <div class="menu-title-header">
-        <h2 class="minimal-title" style="font-size: clamp(1.5rem, 4.5vw, 2.2rem);">
+        <h2 class="minimal-title" style="font-size: clamp(1.6rem, 5vw, 2.3rem);">
           BUAT <span>ROOM</span>
         </h2>
         <p class="minimal-tagline">Anda akan memimpin meja sebagai Host</p>
@@ -20,24 +20,24 @@ export function renderCreateRoom(container, { onNavigate, onRoomEntered }) {
 
       <div class="menu-spacer"></div>
 
-      <form id="create-room-form" class="menu-bottom-dock dock-form" novalidate>
-        <div class="form-group" style="margin-bottom: 10px;">
-          <label for="host-name">Nama Host (maks. ${GAME_CONFIG.MAX_NAME_LENGTH} karakter)</label>
+      <form id="create-room-form" class="studio-floating-form" novalidate>
+        <div class="floating-pill-field is-gold">
+          <span class="field-icon" aria-hidden="true">👑</span>
           <input
             id="host-name"
             type="text"
             maxlength="${GAME_CONFIG.MAX_NAME_LENGTH}"
-            placeholder="Masukkan nama Anda..."
+            placeholder="Masukkan nama Host..."
             required
             autocomplete="off"
           />
         </div>
 
-        <p id="create-error" class="error-text hidden"></p>
+        <p id="create-error" class="floating-error hidden"></p>
 
-        <button id="btn-submit-create" class="btn-dock btn-dock-gold" style="width:100%;" type="submit">
+        <button id="btn-submit-create" class="btn-floating-pill btn-pill-gold" type="submit">
           <span>👑</span>
-          <span>BUAT ROOM</span>
+          <span>BUKA MEJA HOST</span>
         </button>
       </form>
     </div>
@@ -67,14 +67,14 @@ export function renderCreateRoom(container, { onNavigate, onRoomEntered }) {
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Membuat Room...';
+    submitBtn.textContent = 'Menyiapkan Meja...';
 
     const res = await socketClient.emitAsync(SOCKET_EVENTS.ROOM_CREATE, { hostName });
     if (!res.ok) {
       errorEl.textContent = res.error || 'Gagal membuat room.';
       errorEl.classList.remove('hidden');
       submitBtn.disabled = false;
-      submitBtn.innerHTML = '<span>👑</span><span>BUAT ROOM</span>';
+      submitBtn.innerHTML = '<span>👑</span><span>BUKA MEJA HOST</span>';
       return;
     }
 
