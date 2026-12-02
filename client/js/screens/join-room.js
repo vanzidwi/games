@@ -5,14 +5,14 @@ import { soundFX } from '../utils/sound.js';
 
 export function renderJoinRoom(container, { onNavigate, onRoomEntered }) {
   container.innerHTML = `
-    <div class="menu-overlay menu-minimal">
+    <div class="menu-overlay menu-minimal studio-screen-scrim">
       <header class="menu-topbar">
         <button id="btn-back" class="btn-topbar-icon" type="button">← Kembali</button>
         <div class="conn-pill is-online"><span>🎮 Gabung Room</span></div>
       </header>
 
       <div class="menu-title-header">
-        <h2 class="minimal-title" style="font-size: clamp(1.5rem, 4.5vw, 2.2rem);">
+        <h2 class="minimal-title" style="font-size: clamp(1.6rem, 5vw, 2.3rem);">
           GABUNG <span>ROOM</span>
         </h2>
         <p class="minimal-tagline">Masuk sebagai Player (maks. 5) atau Penonton (polling)</p>
@@ -20,10 +20,10 @@ export function renderJoinRoom(container, { onNavigate, onRoomEntered }) {
 
       <div class="menu-spacer"></div>
 
-      <form id="join-room-form" class="menu-bottom-dock dock-form" novalidate>
-        <div class="dock-input-grid">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="player-name">Nama</label>
+      <form id="join-room-form" class="studio-floating-form" novalidate>
+        <div class="floating-join-row">
+          <div class="floating-pill-field is-cyan">
+            <span class="field-icon" aria-hidden="true">👤</span>
             <input
               id="player-name"
               type="text"
@@ -34,28 +34,27 @@ export function renderJoinRoom(container, { onNavigate, onRoomEntered }) {
             />
           </div>
 
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="room-code">Kode Room</label>
+          <div class="floating-pill-field is-code">
+            <span class="field-icon" aria-hidden="true">🔑</span>
             <input
               id="room-code"
               type="text"
               maxlength="${GAME_CONFIG.ROOM_CODE_LENGTH}"
-              placeholder="A7K9P2"
-              style="text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800; text-align: center;"
+              placeholder="KODE"
               required
               autocomplete="off"
             />
           </div>
         </div>
 
-        <p id="join-error" class="error-text hidden" style="margin-top: 8px;"></p>
+        <p id="join-error" class="floating-error hidden"></p>
 
-        <div class="dock-buttons" style="margin-top: 10px;">
-          <button id="btn-submit-join" class="btn-dock btn-dock-dark" type="submit">
+        <div class="floating-action-pair">
+          <button id="btn-submit-join" class="btn-floating-pill btn-pill-cyan" type="submit">
             <span>🎮</span>
             <span>PLAYER</span>
           </button>
-          <button id="btn-submit-spectate" class="btn-dock btn-ghost" style="border-radius:14px;" type="button">
+          <button id="btn-submit-spectate" class="btn-floating-pill btn-pill-glass" type="button">
             <span>👁️</span>
             <span>PENONTON</span>
           </button>
