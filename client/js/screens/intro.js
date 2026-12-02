@@ -6,6 +6,15 @@ export function renderIntroScreen(container, { onEnter }) {
       <div class="intro-vignette"></div>
       <div class="intro-scanbeam"></div>
 
+      <div class="intro-rings" aria-hidden="true">
+        <span class="intro-ring ring-1"></span>
+        <span class="intro-ring ring-2"></span>
+      </div>
+
+      <div class="intro-sparks" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+
       <header class="intro-topbar">
         <div class="intro-live-badge">
           <span class="intro-live-dot"></span>
@@ -23,13 +32,6 @@ export function renderIntroScreen(container, { onEnter }) {
           <span class="intro-word-top">TANYA</span>
           <span class="intro-word-bot">JAWAB!</span>
         </h1>
-        <p class="intro-tagline">"Gua Cuma Bisa Jawab YA dan TIDAK"</p>
-
-        <div class="intro-vs-pills">
-          <span class="intro-pill-yes">✔ YA</span>
-          <span class="intro-pill-sep">ATAU</span>
-          <span class="intro-pill-no">✕ TIDAK</span>
-        </div>
       </div>
 
       <footer class="intro-bottom-dock">
