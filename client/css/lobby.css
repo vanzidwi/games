@@ -4,8 +4,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px 16px 20px;
+  padding: 14px 14px 20px;
   pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 12, 30, 0.08) 0%, rgba(8, 12, 30, 0) 46%, rgba(8, 12, 30, 0.84) 100%);
 }
 
 .lobby-hud > * {
@@ -20,27 +21,31 @@
   max-width: 720px;
   width: 100%;
   margin: 0 auto;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   padding: 6px 12px;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
 .hud-room-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
 }
 
 .hud-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.06em;
 }
 
 .room-code-badge {
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: 0.14em;
   color: var(--accent-gold);
 }
@@ -67,11 +72,6 @@
   transform: scale(0.95);
 }
 
-.btn-pill-mini.btn-obs {
-  background: rgba(139, 92, 246, 0.35);
-  border-color: rgba(167, 139, 250, 0.55);
-}
-
 .btn-pill-mini.btn-danger {
   background: rgba(239, 68, 68, 0.25);
   border-color: rgba(239, 68, 68, 0.5);
@@ -83,53 +83,69 @@
   pointer-events: none;
 }
 
+/* Card-Free Floating Bottom Dock */
 .lobby-bottom-dock {
   width: 100%;
-  max-width: 500px;
+  max-width: 480px;
   margin: 0 auto;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 22px;
-  padding: 12px 14px 14px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
+/* Segmented Capsule Tabs (Selalu 1 baris rapi) */
 .lobby-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.lobby-tabs.has-avatar {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .lobby-tab {
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 6px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
   color: #94a3b8;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .lobby-tab:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.1);
   color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .lobby-tab.active {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.16));
-  border-color: rgba(56, 189, 248, 0.5);
-  color: #f8fafc;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .lobby-tab-panel {
-  max-height: 24vh;
+  max-height: 23vh;
   overflow-y: auto;
-  margin-bottom: 10px;
+  padding: 2px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .slot-list {
@@ -142,60 +158,83 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 7px 10px;
-  background: rgba(15, 23, 42, 0.72);
-  border-radius: 10px;
-  font-size: 0.82rem;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .slot-row.empty-row {
   color: var(--text-muted);
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
 }
 
 .badge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 7px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
 .badge-ok {
-  background: rgba(52, 211, 153, 0.2);
+  background: rgba(52, 211, 153, 0.22);
   color: var(--status-ok);
 }
 
 .badge-warn {
-  background: rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.22);
   color: var(--status-warn);
 }
 
 .badge-err {
-  background: rgba(248, 113, 113, 0.2);
+  background: rgba(248, 113, 113, 0.22);
   color: var(--status-err);
 }
 
+/* Input Hukuman Floating Pill */
 .punishment-input-row {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 7px;
   margin-bottom: 8px;
 }
 
 .punishment-input-row input {
   flex: 1;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-border);
-  background: rgba(15, 23, 42, 0.85);
+  padding: 10px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(12px);
   color: var(--text-primary);
-  font-size: 0.86rem;
+  font-size: 16px;
+  outline: none;
+}
+
+.punishment-input-row input:focus {
+  border-color: var(--accent-gold);
+}
+
+.punishment-input-row .btn-small {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .punishment-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .punishment-item {
@@ -203,9 +242,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  background: rgba(15, 23, 42, 0.65);
-  border-radius: 8px;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
   font-size: 0.82rem;
 }
 
@@ -215,9 +256,9 @@
 }
 
 .btn-tiny {
-  padding: 3px 7px;
+  padding: 4px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
   font-size: 0.72rem;
@@ -231,13 +272,76 @@
 .lobby-dock-footer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+}
+
+.lobby-dock-footer .btn-dock {
+  border-radius: 999px;
+  padding: 13px 18px;
 }
 
 .blocker-text {
   text-align: center;
   font-size: 0.76rem;
+  font-weight: 700;
   color: #fde68a;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+/* Kustomisasi Karakter Floating */
+.avatar-section-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.avatar-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.color-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.color-swatch.active {
+  border-color: #ffffff;
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.9);
+}
+
+.avatar-acc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-acc {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-acc.active {
+  background: var(--accent-gold);
+  color: #111827;
+  border-color: transparent;
 }
 
 /* Tambahan kecil untuk Join Room input 2 kolom */
@@ -252,60 +356,4 @@
   .dock-input-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.lobby-tabs.has-avatar {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-.avatar-section-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-
-.avatar-color-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.color-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease;
-}
-
-.color-swatch.active {
-  border-color: #ffffff;
-  transform: scale(1.14);
-  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85);
-}
-
-.avatar-acc-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.btn-acc {
-  padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-acc.active {
-  background: var(--accent-gold);
-  color: #111827;
-  border-color: transparent;
 }
