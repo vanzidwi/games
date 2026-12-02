@@ -1156,3 +1156,149 @@
 .btn-studio-primary:active {
   transform: scale(0.97);
 }
+/* Card-Free Floating Pill HUD (Buat Room & Gabung Room) */
+.studio-screen-scrim {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0) 55%, rgba(8, 12, 30, 0.72) 100%);
+}
+
+.studio-floating-form {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.floating-join-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 380px) {
+  .floating-join-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.floating-pill-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.floating-pill-field.is-gold:focus-within {
+  border-color: #fbbf24;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.28);
+}
+
+.floating-pill-field.is-cyan:focus-within,
+.floating-pill-field.is-code:focus-within {
+  border-color: #38bdf8;
+  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.28);
+}
+
+.field-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.floating-pill-field input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 0;
+  outline: none;
+}
+
+.floating-pill-field input::placeholder {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.floating-pill-field.is-code input {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 900;
+  text-align: center;
+}
+
+.floating-error {
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.78);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.floating-action-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-floating-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.13s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-floating-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.btn-floating-pill:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-floating-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-pill-gold {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 65%, #ea580c 100%);
+  color: #0f172a;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.btn-pill-cyan {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-pill-glass {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
