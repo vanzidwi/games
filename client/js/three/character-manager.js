@@ -4,11 +4,11 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getPlayerSlotTransform } from './environment.js';
 
 const PLAYER_PALETTES = [
-  { suit: '#3b82f6', accent: '#93c5fd', skin: '#fcd34d' },
-  { suit: '#ec4899', accent: '#f9a8d4', skin: '#fed7aa' },
-  { suit: '#10b981', accent: '#6ee7b7', skin: '#fde68a' },
-  { suit: '#8b5cf6', accent: '#c4b5fd', skin: '#fecaca' },
-  { suit: '#f97316', accent: '#fdba74', skin: '#fde047' }
+  { suit: '#2563eb', accent: '#38bdf8', skin: '#f1c27d', hair: '#1e293b' },
+  { suit: '#db2777', accent: '#f472b6', skin: '#ffdbac', hair: '#312e81' },
+  { suit: '#059669', accent: '#34d399', skin: '#e0ac69', hair: '#0f172a' },
+  { suit: '#7c3aed', accent: '#a78bfa', skin: '#f5cba7', hair: '#27272a' },
+  { suit: '#ea580c', accent: '#fb923c', skin: '#d2996c', hair: '#18181b' }
 ];
 
 function createStylizedFallback({ isHost = false, palette }) {
@@ -20,172 +20,200 @@ function createStylizedFallback({ isHost = false, palette }) {
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: isHost ? '#dc2626' : palette.suit,
-    roughness: 0.42
+    roughness: 0.48,
+    metalness: 0.08
   });
-  const shirtMat = new THREE.MeshStandardMaterial({
-    color: '#f8fafc',
-    roughness: 0.55
+  const innerMat = new THREE.MeshStandardMaterial({
+    color: '#0f172a',
+    roughness: 0.72
   });
   const pantsMat = new THREE.MeshStandardMaterial({
-    color: '#1e293b',
-    roughness: 0.65
+    color: '#18181b',
+    roughness: 0.75
+  });
+  const accentGlowMat = new THREE.MeshStandardMaterial({
+    color: isHost ? '#38bdf8' : palette.accent,
+    emissive: isHost ? '#0284c7' : palette.accent,
+    emissiveIntensity: 0.55,
+    roughness: 0.3
   });
   const skinMat = new THREE.MeshStandardMaterial({
-    color: isHost ? '#fde68a' : palette.skin,
-    roughness: 0.48
+    color: isHost ? '#f1c27d' : palette.skin,
+    roughness: 0.52
   });
   const hairMat = new THREE.MeshStandardMaterial({
-    color: isHost ? '#1e1b4b' : '#334155',
-    roughness: 0.6
+    color: isHost ? '#0f172a' : (palette.hair || '#1e293b'),
+    roughness: 0.65
   });
 
-  // Pinggul & kaki duduk rapi
+  // Pinggul & paha duduk santai
   const hipMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(isHost ? 0.27 : 0.23, isHost ? 0.29 : 0.25, 0.14, 16),
+    new THREE.CylinderGeometry(isHost ? 0.22 : 0.19, isHost ? 0.24 : 0.21, 0.14, 16),
     pantsMat
   );
   hipMesh.position.y = 0.07;
   hipMesh.castShadow = true;
   torso.add(hipMesh);
 
-  const legGeo = new THREE.CapsuleGeometry(isHost ? 0.095 : 0.08, 0.2, 6, 10);
+  const legGeo = new THREE.CapsuleGeometry(isHost ? 0.078 : 0.068, 0.24, 6, 10);
   [-1, 1].forEach((side) => {
     const leg = new THREE.Mesh(legGeo, pantsMat);
-    leg.position.set(side * (isHost ? 0.13 : 0.11), 0.02, 0.16);
-    leg.rotation.x = Math.PI / 2.2;
+    leg.position.set(side * (isHost ? 0.12 : 0.1), 0.02, 0.18);
+    leg.rotation.x = Math.PI / 2.15;
+    leg.rotation.z = side * -0.06;
     leg.castShadow = true;
     torso.add(leg);
   });
 
-  // Jaket / Baju utama
+  // Torso jaket / hoodie streetwear yang lebih jenjang & proporsional
+  const torsoH = isHost ? 0.48 : 0.42;
+  const shoulderW = isHost ? 0.27 : 0.23;
+  const waistW = isHost ? 0.20 : 0.175;
   const bodyMesh = new THREE.Mesh(
-    new THREE.CapsuleGeometry(isHost ? 0.31 : 0.26, isHost ? 0.38 : 0.32, 10, 18),
+    new THREE.CylinderGeometry(shoulderW, waistW, torsoH, 18),
     bodyMat
   );
-  bodyMesh.position.y = 0.37;
+  bodyMesh.scale.set(1.08, 1, 0.72);
+  bodyMesh.position.y = 0.14 + torsoH * 0.5;
   bodyMesh.castShadow = true;
   torso.add(bodyMesh);
 
-  // Kemeja dalam + dasi / kerah
-  const shirtMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(isHost ? 0.22 : 0.18, isHost ? 0.34 : 0.28, 0.08),
-    shirtMat
+  // Kaos dalam gelap + garis resleting / aksen neon streamer
+  const innerChest = new THREE.Mesh(
+    new THREE.BoxGeometry(isHost ? 0.13 : 0.11, torsoH * 0.78, 0.05),
+    innerMat
   );
-  shirtMesh.position.set(0, 0.4, isHost ? 0.27 : 0.22);
-  torso.add(shirtMesh);
+  innerChest.position.set(0, 0.16 + torsoH * 0.48, isHost ? 0.165 : 0.14);
+  torso.add(innerChest);
 
-  if (isHost) {
-    const tieMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.3, metalness: 0.25 });
-    const tie = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.24, 4), tieMat);
-    tie.rotation.z = Math.PI;
-    tie.position.set(0, 0.38, 0.32);
-    torso.add(tie);
-  } else {
-    const collarMat = new THREE.MeshStandardMaterial({ color: palette.accent || '#e2e8f0', roughness: 0.4 });
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 8, 16), collarMat);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, 0.56, 0.02);
-    torso.add(collar);
-  }
-
-  // Sabuk tipis
-  const belt = new THREE.Mesh(
-    new THREE.CylinderGeometry(isHost ? 0.315 : 0.265, isHost ? 0.315 : 0.265, 0.045, 18),
-    pantsMat
+  const zipStripe = new THREE.Mesh(
+    new THREE.BoxGeometry(0.018, torsoH * 0.74, 0.015),
+    accentGlowMat
   );
-  belt.position.y = 0.17;
-  torso.add(belt);
+  zipStripe.position.set(0, 0.16 + torsoH * 0.48, isHost ? 0.192 : 0.165);
+  torso.add(zipStripe);
 
-  // Lengan + bahu + tangan warna kulit
-  const armGeo = new THREE.CapsuleGeometry(isHost ? 0.08 : 0.07, 0.26, 8, 12);
-  const handGeo = new THREE.SphereGeometry(isHost ? 0.075 : 0.065, 12, 12);
-  const shoulderGeo = new THREE.SphereGeometry(isHost ? 0.095 : 0.082, 12, 12);
+  // Kerah hoodie modern
+  const hoodCollar = new THREE.Mesh(
+    new THREE.TorusGeometry(isHost ? 0.145 : 0.125, 0.036, 10, 20),
+    bodyMat
+  );
+  hoodCollar.rotation.x = Math.PI / 2.15;
+  hoodCollar.position.set(0, 0.14 + torsoH - 0.02, -0.02);
+  torso.add(hoodCollar);
 
-  const leftArm = new THREE.Group();
-  leftArm.position.set(isHost ? -0.39 : -0.33, 0.54, 0);
-  const leftShoulder = new THREE.Mesh(shoulderGeo, bodyMat);
-  const leftArmMesh = new THREE.Mesh(armGeo, bodyMat);
-  leftArmMesh.position.y = -0.15;
-  leftArmMesh.castShadow = true;
-  const leftHand = new THREE.Mesh(handGeo, skinMat);
-  leftHand.position.y = -0.31;
-  leftArm.add(leftShoulder, leftArmMesh, leftHand);
-  torso.add(leftArm);
+  // Lengan dengan sendi siku (upperArm + forearm) agar tidak kaku
+  const upperLen = isHost ? 0.22 : 0.19;
+  const foreLen = isHost ? 0.20 : 0.18;
+  const armR = isHost ? 0.062 : 0.054;
+  const shoulderGeo = new THREE.SphereGeometry(armR * 1.15, 12, 12);
+  const upperGeo = new THREE.CapsuleGeometry(armR, upperLen * 0.65, 6, 10);
+  const foreGeo = new THREE.CapsuleGeometry(armR * 0.88, foreLen * 0.65, 6, 10);
+  const handGeo = new THREE.SphereGeometry(armR * 0.95, 10, 10);
 
-  const rightArm = new THREE.Group();
-  rightArm.position.set(isHost ? 0.39 : 0.33, 0.54, 0);
-  const rightShoulder = new THREE.Mesh(shoulderGeo, bodyMat);
-  const rightArmMesh = new THREE.Mesh(armGeo, bodyMat);
-  rightArmMesh.position.y = -0.15;
-  rightArmMesh.castShadow = true;
-  const rightHand = new THREE.Mesh(handGeo, skinMat);
-  rightHand.position.y = -0.31;
-  rightArm.add(rightShoulder, rightArmMesh, rightHand);
-  torso.add(rightArm);
+  const buildArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * (shoulderW * 1.14), 0.14 + torsoH - 0.05, 0);
 
-  // Leher & Kepala
+    const shoulder = new THREE.Mesh(shoulderGeo, bodyMat);
+    const upper = new THREE.Mesh(upperGeo, bodyMat);
+    upper.position.y = -upperLen * 0.5;
+    upper.castShadow = true;
+
+    const forearm = new THREE.Group();
+    forearm.position.set(0, -upperLen, 0);
+    // Tekukan siku natural ke depan (duduk santai)
+    forearm.rotation.x = -0.68;
+    forearm.rotation.z = side * -0.08;
+
+    const foreMesh = new THREE.Mesh(foreGeo, bodyMat);
+    foreMesh.position.y = -foreLen * 0.48;
+    foreMesh.castShadow = true;
+
+    const cuff = new THREE.Mesh(
+      new THREE.CylinderGeometry(armR * 0.95, armR * 0.95, 0.022, 12),
+      accentGlowMat
+    );
+    cuff.position.y = -foreLen * 0.85;
+
+    const hand = new THREE.Mesh(handGeo, skinMat);
+    hand.position.y = -foreLen * 0.98;
+
+    forearm.add(foreMesh, cuff, hand);
+    arm.add(shoulder, upper, forearm);
+    // Sedikit miring ke depan & asimetris halus
+    arm.rotation.x = -0.18;
+    arm.rotation.z = side * 0.1;
+    return { arm, forearm };
+  };
+
+  const left = buildArm(-1);
+  const right = buildArm(1);
+  torso.add(left.arm, right.arm);
+
+  // Leher & Kepala proporsional (lebih dewasa, tidak chibi)
   const neck = new THREE.Group();
-  neck.position.set(0, isHost ? 0.68 : 0.58, 0);
+  neck.position.set(0, 0.14 + torsoH, 0);
   torso.add(neck);
 
-  const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.12, 12), skinMat);
-  neckMesh.position.y = 0.05;
+  const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.078, 0.11, 12), skinMat);
+  neckMesh.position.y = 0.045;
   neck.add(neckMesh);
 
   const head = new THREE.Group();
-  head.position.set(0, 0.14, 0);
+  head.position.set(0, 0.12, 0);
   neck.add(head);
 
-  const headRadius = isHost ? 0.27 : 0.24;
+  const headRadius = isHost ? 0.215 : 0.19;
   const headMesh = new THREE.Mesh(new THREE.SphereGeometry(headRadius, 24, 24), skinMat);
+  headMesh.scale.set(0.95, 1.06, 0.98);
   headMesh.position.y = 0.14;
   headMesh.castShadow = true;
   head.add(headMesh);
 
-  // Telinga kiri & kanan
-  const earGeo = new THREE.SphereGeometry(headRadius * 0.22, 10, 10);
+  // Telinga
+  const earGeo = new THREE.SphereGeometry(headRadius * 0.2, 10, 10);
   const leftEar = new THREE.Mesh(earGeo, skinMat);
-  leftEar.position.set(-headRadius * 0.96, 0.14, 0);
+  leftEar.position.set(-headRadius * 0.92, 0.135, 0);
   const rightEar = new THREE.Mesh(earGeo, skinMat);
-  rightEar.position.set(headRadius * 0.96, 0.14, 0);
+  rightEar.position.set(headRadius * 0.92, 0.135, 0);
   head.add(leftEar, rightEar);
 
-  // Rambut bergaya
+  // Rambut modern berlapis (undercut / swept hair)
   const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(headRadius * 1.04, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.54),
+    new THREE.SphereGeometry(headRadius * 1.05, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56),
     hairMat
   );
-  hairCap.position.set(0, 0.16, -0.02);
-  hairCap.rotation.x = -0.22;
+  hairCap.position.set(0, 0.165, -0.02);
+  hairCap.rotation.x = -0.26;
   head.add(hairCap);
 
-  const bangMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(headRadius * 1.15, headRadius * 0.24, headRadius * 0.35),
+  const topSweep = new THREE.Mesh(
+    new THREE.BoxGeometry(headRadius * 1.05, headRadius * 0.22, headRadius * 0.85),
     hairMat
   );
-  bangMesh.position.set(0, 0.14 + headRadius * 0.65, headRadius * 0.68);
-  bangMesh.rotation.x = 0.28;
-  head.add(bangMesh);
+  topSweep.position.set(0.01, 0.14 + headRadius * 0.84, 0.04);
+  topSweep.rotation.set(0.18, 0, -0.1);
+  head.add(topSweep);
 
-  // Mata ekspresif (sklera putih + pupil + kilau)
+  // Mata lebih tajam & dewasa (tanpa pipi merah anak-anak)
   const scleraMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const pupilMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
   const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  const browMat = new THREE.MeshBasicMaterial({ color: '#1e293b' });
-  const blushMat = new THREE.MeshBasicMaterial({ color: '#fda4af', transparent: true, opacity: 0.6 });
+  const browMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
 
-  const eyeZ = headRadius * 0.88;
+  const eyeZ = headRadius * 0.89;
   const eyeX = headRadius * 0.36;
 
   const createEye = (xPos) => {
     const eyeGroup = new THREE.Group();
-    eyeGroup.position.set(xPos, 0.16, eyeZ);
-    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), scleraMat);
-    sclera.scale.set(1, 1.15, 0.6);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), pupilMat);
-    pupil.position.z = 0.02;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), glintMat);
-    glint.position.set(0.012, 0.014, 0.044);
+    eyeGroup.position.set(xPos, 0.145, eyeZ);
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), scleraMat);
+    sclera.scale.set(1.15, 0.82, 0.55);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 10), pupilMat);
+    pupil.position.z = 0.015;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 8), glintMat);
+    glint.position.set(0.009, 0.008, 0.033);
     eyeGroup.add(sclera, pupil, glint);
     return eyeGroup;
   };
@@ -194,37 +222,72 @@ function createStylizedFallback({ isHost = false, palette }) {
   const rightEye = createEye(eyeX);
   head.add(leftEye, rightEye);
 
-  // Alis
-  const browGeo = new THREE.BoxGeometry(0.075, 0.018, 0.02);
+  // Alis tegas
+  const browGeo = new THREE.BoxGeometry(0.068, 0.015, 0.018);
   const leftBrow = new THREE.Mesh(browGeo, browMat);
-  leftBrow.position.set(-eyeX, 0.23, eyeZ);
-  leftBrow.rotation.z = isHost ? -0.1 : 0.08;
+  leftBrow.position.set(-eyeX, 0.205, eyeZ);
+  leftBrow.rotation.z = isHost ? -0.12 : 0.06;
   const rightBrow = new THREE.Mesh(browGeo, browMat);
-  rightBrow.position.set(eyeX, 0.23, eyeZ);
-  rightBrow.rotation.z = isHost ? 0.1 : -0.08;
+  rightBrow.position.set(eyeX, 0.205, eyeZ);
+  rightBrow.rotation.z = isHost ? 0.12 : -0.06;
   head.add(leftBrow, rightBrow);
 
-  // Pipi merona + hidung + senyum kecil
-  const blushGeo = new THREE.CircleGeometry(0.036, 12);
-  const leftBlush = new THREE.Mesh(blushGeo, blushMat);
-  leftBlush.position.set(-eyeX * 1.45, 0.095, eyeZ * 0.94);
-  leftBlush.rotation.y = -0.35;
-  const rightBlush = new THREE.Mesh(blushGeo, blushMat);
-  rightBlush.position.set(eyeX * 1.45, 0.095, eyeZ * 0.94);
-  rightBlush.rotation.y = 0.35;
-  head.add(leftBlush, rightBlush);
-
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), skinMat);
-  nose.position.set(0, 0.125, headRadius * 0.98);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.04, 0.028), skinMat);
+  nose.position.set(0, 0.12, headRadius * 0.96);
   head.add(nose);
 
-  const smile = new THREE.Mesh(
-    new THREE.TorusGeometry(0.042, 0.01, 8, 14, Math.PI * 0.8),
-    pupilMat
+  const mouth = new THREE.Mesh(
+    new THREE.BoxGeometry(0.055, 0.012, 0.014),
+    browMat
   );
-  smile.position.set(0, 0.085, headRadius * 0.92);
-  smile.rotation.z = Math.PI * 1.1;
-  head.add(smile);
+  mouth.position.set(0, 0.068, headRadius * 0.92);
+  head.add(mouth);
+
+  // Atribut khas Streamer (Headset Gaming + Mic untuk Host) & Viewer (Wireless Earbuds)
+  if (isHost) {
+    const hsMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.45 });
+    const hsBand = new THREE.Mesh(
+      new THREE.TorusGeometry(headRadius * 1.04, 0.018, 8, 22, Math.PI),
+      hsMat
+    );
+    hsBand.position.set(0, 0.15, 0);
+    head.add(hsBand);
+
+    [-1, 1].forEach((side) => {
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.058, 0.058, 0.04, 14),
+        hsMat
+      );
+      cup.rotation.z = Math.PI / 2;
+      cup.position.set(side * (headRadius * 0.98), 0.135, 0);
+      head.add(cup);
+
+      const ledRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.042, 0.007, 6, 16),
+        accentGlowMat
+      );
+      ledRing.rotation.y = Math.PI / 2;
+      ledRing.position.set(side * (headRadius * 1.07), 0.135, 0);
+      head.add(ledRing);
+    });
+
+    // Boom mic ke arah mulut
+    const micArm = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.16, 8), hsMat);
+    micArm.position.set(-headRadius * 0.72, 0.085, headRadius * 0.56);
+    micArm.rotation.set(Math.PI / 2.2, 0, -0.55);
+    const micTip = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), accentGlowMat);
+    micTip.position.set(-headRadius * 0.34, 0.068, headRadius * 0.94);
+    head.add(micArm, micTip);
+  } else {
+    // Player (Viewer): Earbud nirkabel modern
+    const budMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 });
+    [-1, 1].forEach((side) => {
+      const bud = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.025, 4, 8), budMat);
+      bud.position.set(side * (headRadius * 0.94), 0.125, 0.015);
+      bud.rotation.z = side * 0.25;
+      head.add(bud);
+    });
+  }
 
   const accessoryGroup = new THREE.Group();
   head.add(accessoryGroup);
@@ -233,7 +296,15 @@ function createStylizedFallback({ isHost = false, palette }) {
     modelGroup,
     bodyMat,
     accessoryGroup,
-    bones: { torso, neck, head, leftArm, rightArm },
+    bones: {
+      torso,
+      neck,
+      head,
+      leftArm: left.arm,
+      rightArm: right.arm,
+      leftForearm: left.forearm,
+      rightForearm: right.forearm
+    },
     eyes: [leftEye, rightEye]
   };
 }
