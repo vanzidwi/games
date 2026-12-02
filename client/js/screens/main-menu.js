@@ -65,57 +65,129 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
 
       <!-- Modal Cara Main -->
       <div id="howto-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-        <div class="modal-card modal-rich">
+        <div class="modal-card modal-studio">
           <div class="modal-header">
-            <h2>Cara Bermain</h2>
-            <button id="btn-close-howto" class="btn-icon" type="button" aria-label="Tutup">✕</button>
+            <div class="modal-title-wrap">
+              <span class="modal-kicker">📖 PANDUAN STUDIO</span>
+              <h2>Cara Bermain</h2>
+            </div>
+            <button id="btn-close-howto" class="btn-modal-close" type="button" aria-label="Tutup">✕</button>
           </div>
-            <ul class="howto-list">
-            <li><strong>1 Host, 5 Player &amp; Penonton:</strong> Host di singgasana tengah, 5 Player di sekeliling arena, plus Penonton untuk poling &amp; reaksi emoji (😊).</li>
-            <li><strong>2 Ronde (10 Giliran):</strong> Tiap Player punya 2 kesempatan bertanya (maks. 60 detik) dengan pertanyaan tertutup <strong>YA / TIDAK</strong>.</li>
-            <li><strong>Pilihan Host &amp; Tolak Pertanyaan:</strong> Host menjawab <strong>YA</strong>, <strong>TIDAK</strong>, atau <strong>GAK BISA JAWAB</strong>. Jika pertanyaan bukan Ya/Tidak, Host bisa klik <strong>Tolak Pertanyaan</strong> tanpa mengurangi jatah skip.</li>
-            <li><strong>Poling Penonton (5 Detik):</strong> Setelah Host menjawab YA/TIDAK, Penonton menilai <strong>Jujur</strong> atau <strong>Bohong</strong>. Jika Host menolak pertanyaan saat ada Penonton, Penonton vote <strong>Setuju</strong> / <strong>Tidak Setuju</strong>—jika lebih banyak <strong>Tidak Setuju</strong>, Host tetap wajib menjawab (tanpa Penonton, penolakan langsung disetujui).</li>
-            <li><strong>Menang &amp; Kalah:</strong> Pakai <strong>GAK BISA JAWAB 2×</strong> = langsung kalah. Selesai 10 giliran: <strong>Jujur ≥ Bohong</strong> Host menang, <strong>Bohong &gt; Jujur</strong> Host kalah &amp; memutar <strong>Roda Hukuman</strong> (tanpa poling, cukup GAK BISA JAWAB &lt; 2×).</li>
-          </ul>
-          <button id="btn-ok-howto" class="btn-menu btn-gold" type="button">Siap Main!</button>
+
+          <div class="howto-timeline">
+            <div class="rule-step step-gold">
+              <div class="rule-badge">01</div>
+              <div class="rule-body">
+                <strong>👑 1 Host, 5 Player &amp; Penonton</strong>
+                <p>Host duduk di singgasana tengah, 5 Player melingkar di arena, plus Penonton untuk poling &amp; reaksi emoji (😊).</p>
+              </div>
+            </div>
+
+            <div class="rule-step step-cyan">
+              <div class="rule-badge">02</div>
+              <div class="rule-body">
+                <strong>⏱️ 2 Ronde · 10 Giliran</strong>
+                <p>Tiap Player mendapat 2 kesempatan bertanya (maks. 60 detik) dengan pertanyaan tertutup <b>YA / TIDAK</b>.</p>
+              </div>
+            </div>
+
+            <div class="rule-step step-emerald">
+              <div class="rule-badge">03</div>
+              <div class="rule-body">
+                <strong>🎯 Jawaban Host &amp; Tolak Pertanyaan</strong>
+                <p>Host memilih <b>YA</b>, <b>TIDAK</b>, atau <b>GAK BISA JAWAB</b>. Jika bukan pertanyaan Ya/Tidak, Host bisa klik <b>Tolak Pertanyaan</b> tanpa mengurangi jatah skip.</p>
+              </div>
+            </div>
+
+            <div class="rule-step step-purple">
+              <div class="rule-badge">04</div>
+              <div class="rule-body">
+                <strong>📊 Poling Penonton (5 Detik)</strong>
+                <p>Setelah Host menjawab YA/TIDAK, Penonton menilai <b>Jujur</b> atau <b>Bohong</b>. Saat Host menolak pertanyaan dan ada Penonton, Penonton vote <b>Setuju / Tidak Setuju</b>—jika lebih banyak <b>Tidak Setuju</b>, Host tetap wajib menjawab.</p>
+              </div>
+            </div>
+
+            <div class="rule-step step-rose">
+              <div class="rule-badge">05</div>
+              <div class="rule-body">
+                <strong>🎡 Menang &amp; Roda Hukuman</strong>
+                <p>Pakai <b>GAK BISA JAWAB 2×</b> = langsung kalah. Selesai 10 giliran: <b>Jujur ≥ Bohong</b> Host menang, <b>Bohong &gt; Jujur</b> Host kalah &amp; memutar <b>Roda Hukuman</b> (tanpa poling, cukup GAK BISA JAWAB &lt; 2×).</p>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-ok-howto" class="btn-studio-primary" type="button">🚀 Siap Main!</button>
         </div>
       </div>
 
       <!-- Modal Pengaturan -->
       <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-        <div class="modal-card modal-rich">
+        <div class="modal-card modal-studio">
           <div class="modal-header">
-            <h2>Pengaturan</h2>
-            <button id="btn-close-settings" class="btn-icon" type="button" aria-label="Tutup">✕</button>
+            <div class="modal-title-wrap">
+              <span class="modal-kicker">🎛️ STUDIO CONTROL</span>
+              <h2>Pengaturan</h2>
+            </div>
+            <button id="btn-close-settings" class="btn-modal-close" type="button" aria-label="Tutup">✕</button>
           </div>
 
-          <div class="form-group">
-            <label class="toggle-row">
-              <span>Efek Suara</span>
-              <input id="set-sound-enabled" type="checkbox" ${cfg.soundEnabled ? 'checked' : ''} />
+          <div class="settings-section">
+            <div class="settings-section-title">🔊 Audio &amp; Musik</div>
+            <label class="studio-switch-row">
+              <div>
+                <strong>Efek Suara &amp; BGM</strong>
+                <span>Musik latar dan efek studio</span>
+              </div>
+              <span class="studio-switch">
+                <input id="set-sound-enabled" type="checkbox" ${cfg.soundEnabled ? 'checked' : ''} />
+                <span class="studio-switch-track"></span>
+              </span>
             </label>
+
+            <div class="studio-slider-block">
+              <div class="studio-slider-head">
+                <label for="set-volume">Volume Utama</label>
+                <span id="vol-label" class="studio-val-badge">${Math.round(cfg.volume * 100)}%</span>
+              </div>
+              <input id="set-volume" class="studio-range" type="range" min="0" max="1" step="0.05" value="${cfg.volume}" />
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="set-volume">Volume Suara (<span id="vol-label">${Math.round(cfg.volume * 100)}%</span>)</label>
-            <input id="set-volume" type="range" min="0" max="1" step="0.05" value="${cfg.volume}" />
+          <div class="settings-section">
+            <div class="settings-section-title">🎨 Grafis &amp; Kamera</div>
+            <div class="studio-gfx-block">
+              <label for="set-graphics">Kualitas Grafis 3D</label>
+              <div id="gfx-segment" class="studio-segment" role="group" aria-label="Kualitas Grafis">
+                <button type="button" class="seg-btn ${cfg.graphicsQuality === GRAPHICS_QUALITY.LOW ? 'is-active' : ''}" data-gfx="${GRAPHICS_QUALITY.LOW}">
+                  <strong>Low</strong>
+                  <span>Hemat</span>
+                </button>
+                <button type="button" class="seg-btn ${cfg.graphicsQuality === GRAPHICS_QUALITY.MEDIUM ? 'is-active' : ''}" data-gfx="${GRAPHICS_QUALITY.MEDIUM}">
+                  <strong>Medium</strong>
+                  <span>Seimbang</span>
+                </button>
+                <button type="button" class="seg-btn ${cfg.graphicsQuality === GRAPHICS_QUALITY.HIGH ? 'is-active' : ''}" data-gfx="${GRAPHICS_QUALITY.HIGH}">
+                  <strong>High</strong>
+                  <span>Maksimal</span>
+                </button>
+              </div>
+              <select id="set-graphics" class="hidden" aria-hidden="true">
+                <option value="${GRAPHICS_QUALITY.LOW}" ${cfg.graphicsQuality === GRAPHICS_QUALITY.LOW ? 'selected' : ''}>Low</option>
+                <option value="${GRAPHICS_QUALITY.MEDIUM}" ${cfg.graphicsQuality === GRAPHICS_QUALITY.MEDIUM ? 'selected' : ''}>Medium</option>
+                <option value="${GRAPHICS_QUALITY.HIGH}" ${cfg.graphicsQuality === GRAPHICS_QUALITY.HIGH ? 'selected' : ''}>High</option>
+              </select>
+            </div>
+
+            <div class="studio-slider-block">
+              <div class="studio-slider-head">
+                <label for="set-cam-sens">Sensitivitas Kamera</label>
+                <span id="sens-label" class="studio-val-badge">${cfg.cameraSensitivity.toFixed(1)}x</span>
+              </div>
+              <input id="set-cam-sens" class="studio-range" type="range" min="0.4" max="2.0" step="0.1" value="${cfg.cameraSensitivity}" />
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="set-graphics">Kualitas Grafis &amp; Resolusi</label>
-            <select id="set-graphics">
-              <option value="${GRAPHICS_QUALITY.LOW}" ${cfg.graphicsQuality === GRAPHICS_QUALITY.LOW ? 'selected' : ''}>Low (Hemat Baterai / HP Menengah)</option>
-              <option value="${GRAPHICS_QUALITY.MEDIUM}" ${cfg.graphicsQuality === GRAPHICS_QUALITY.MEDIUM ? 'selected' : ''}>Medium (Seimbang)</option>
-              <option value="${GRAPHICS_QUALITY.HIGH}" ${cfg.graphicsQuality === GRAPHICS_QUALITY.HIGH ? 'selected' : ''}>High (Maksimal / PC)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="set-cam-sens">Sensitivitas Kamera (<span id="sens-label">${cfg.cameraSensitivity.toFixed(1)}x</span>)</label>
-            <input id="set-cam-sens" type="range" min="0.4" max="2.0" step="0.1" value="${cfg.cameraSensitivity}" />
-          </div>
-
-          <button id="btn-save-settings" class="btn-menu btn-gold" type="button">Selesai</button>
+          <button id="btn-save-settings" class="btn-studio-primary" type="button">✔ Simpan &amp; Tutup</button>
         </div>
       </div>
     </div>
@@ -267,6 +339,17 @@ export function renderMainMenu(container, { onNavigate, socket, stage, onRoomEnt
     const volume = Number(volInput.value);
     volLabel.textContent = `${Math.round(volume * 100)}%`;
     settingsManager.update({ volume });
+  });
+
+  const gfxButtons = Array.from(container.querySelectorAll('[data-gfx]'));
+  gfxButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      soundFX.click();
+      const val = btn.dataset.gfx;
+      graphicsSelect.value = val;
+      gfxButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.gfx === val));
+      settingsManager.update({ graphicsQuality: val });
+    });
   });
 
   graphicsSelect.addEventListener('change', () => {
